@@ -63,8 +63,7 @@ let wallets = safeParse('wallets', defaultWallet);
 if (!Array.isArray(wallets) || wallets.length === 0) wallets = JSON.parse(JSON.stringify(defaultWallet));
 let transactions = safeParse('transactions', []);
 if (!Array.isArray(transactions)) transactions = [];
-let budgets = safeParse('budgets', {});
-if (typeof budgets !== 'object' || budgets === null || Array.isArray(budgets)) budgets = {};
+localStorage.removeItem('budgets'); // ระบบงบประมาณถูกยกเลิกแล้ว: ล้างข้อมูลเก่าที่ค้างในเครื่อง
 let nickname = localStorage.getItem('nickname') || 'ผู้ใช้งาน';
 
 let editingId = null; let editingWalletId = null; 
@@ -88,7 +87,6 @@ function setDateToCurrent() {
     const today = new Date();
     const y = today.getFullYear(); const m = String(today.getMonth() + 1).padStart(2, '0'); const d = String(today.getDate()).padStart(2, '0');
     dateInput.value = `${y}-${m}-${d}`;
-    document.getElementById('currentDateDisplay').innerHTML = `<i class="fa-regular fa-calendar mr-1"></i> ${today.getDate()} ${thaiMonthsShort[today.getMonth()]} ${today.getFullYear() + 543}`;
 }
 setDateToCurrent();
 
@@ -313,8 +311,8 @@ function renderWalletsAndTotals() {
                     <div class="w-10 h-10 rounded-full bg-ceramic flex items-center justify-center text-green-accent shrink-0"><i class="fa-solid fa-wallet"></i></div>
                     <h3 class="font-bold text-ink text-lg truncate w-full" title="${safeName}">${safeName}</h3>
                 </div>
-                <div class="relative z-10 flex justify-center items-center min-w-0">
-                    <p class="text-xl sm:text-2xl font-bold truncate w-full text-center ${currentBalance < 0 ? 'text-expense ' : 'text-ink '}">${formatMoney(currentBalance)}</p>
+                <div class="relative z-10 flex items-center min-w-0 pl-[3.25rem]">
+                    <p class="text-xl sm:text-2xl font-bold truncate w-full text-left ${currentBalance < 0 ? 'text-expense ' : 'text-ink '}">${formatNumber(currentBalance)}</p>
                 </div>
             </div>`);
 
@@ -375,7 +373,7 @@ function renderWalletsAndTotals() {
     if (!currentSelectedWalletId || !wallets.find(w => w.id === currentSelectedWalletId)) {
         if (wallets.length > 0) { walletSelectionTarget = 'from'; selectWalletForForm(wallets[0].id, wallets[0].name); }
     }
-    document.getElementById('totalNetWorthWalletPage').innerText = formatMoney(grandTotalNetWorth);
+    document.getElementById('totalNetWorthWalletPage').innerText = formatNumber(grandTotalNetWorth);
 }
 
 // Handle Transaction Type Change (UI Toggle)
@@ -539,7 +537,7 @@ function updateValues() {
     };
     formatAndResize(money_plus, inc); formatAndResize(money_minus, exp);
 
-    renderWalletsAndTotals(); updateCategoryBreakdown(fTxs.filter(t => t.type !== 'transfer')); updateBudgetUI(exp);
+    renderWalletsAndTotals(); updateCategoryBreakdown(fTxs.filter(t => t.type !== 'transfer'));
     
     // Render History List
     list.innerHTML = '';
@@ -669,35 +667,6 @@ function updateCategoryBreakdown(txs) {
     renderCat(txs.filter(t => t.amount < 0), exList, document.getElementById('expenseBreakdownEmpty'), 'expense');
 }
 
-function openBudgetModal() {
-    document.getElementById('budgetModalSubtitle').innerText = `สำหรับเดือน ${thaiMonths[currentDisplayMonth]} ${currentDisplayYear + 543}`;
-    document.getElementById('budgetInput').value = budgets[`${currentDisplayYear}-${String(currentDisplayMonth + 1).padStart(2, '0')}`] || '';
-    toggleModal('budgetModal', true); setTimeout(() => document.getElementById('budgetInput').focus(), 100);
-}
-function closeBudgetModal() { toggleModal('budgetModal', false); }
-function saveBudget() {
-    const val = parseFloat(document.getElementById('budgetInput').value); const key = `${currentDisplayYear}-${String(currentDisplayMonth + 1).padStart(2, '0')}`;
-    const prevBudgets = { ...budgets };
-    const removing = !(!isNaN(val) && val > 0);
-    if (removing) delete budgets[key]; else budgets[key] = val;
-    if (!safeSave('budgets', budgets)) { budgets = prevBudgets; return; }
-    showToast(removing ? 'ลบงบประมาณแล้ว' : 'อัปเดตงบประมาณแล้ว', removing ? 'info' : 'success');
-    closeBudgetModal(); updateValues();
-}
-function updateBudgetUI(expense) {
-    const b = budgets[`${currentDisplayYear}-${String(currentDisplayMonth + 1).padStart(2, '0')}`];
-    const bar = document.getElementById('budgetProgressBar'), text = document.getElementById('budgetStatusText');
-    if (b) {
-        document.getElementById('budgetDisplay').innerText = formatMoney(b); let pct = (expense / b) * 100;
-        bar.style.width = `${Math.min(pct, 100)}%`; text.innerText = `ใช้ไป ${pct.toFixed(1)}% ของงบประมาณ`;
-        bar.className = `h-4 rounded-full transition-all duration-500 ${pct >= 90 ? 'bg-expense' : pct >= 70 ? 'bg-warn' : 'bg-green-accent'}`;
-        text.className = `text-sm font-medium text-right ${pct >= 90 ? 'text-expense ' : 'text-ink-soft '}`;
-    } else {
-        document.getElementById('budgetDisplay').innerText = "ยังไม่ได้ตั้งงบ"; bar.style.width = `0%`; bar.className = 'bg-hairline h-4 rounded-full transition-all duration-500';
-        text.innerText = `ไม่มีงบประมาณที่กำหนดไว้`; text.className = 'text-sm font-medium text-ink-soft text-right';
-    }
-}
-
 // Settings Logic
 function openNicknameModal() { document.getElementById('nicknameInput').value = nickname; toggleModal('nicknameModal', true); }
 function closeNicknameModal() { toggleModal('nicknameModal', false); }
@@ -707,7 +676,7 @@ function saveNickname() {
         const prevNick = nickname;
         nickname = val;
         if (!safeSave('nickname', nickname)) { nickname = prevNick; return; }
-        document.getElementById('headerNickname').innerText = nickname; document.getElementById('displayNickname').innerText = nickname;
+        document.getElementById('displayNickname').innerText = nickname;
         showToast('อัปเดตชื่อเล่นเรียบร้อย'); closeNicknameModal();
     } else showToast('กรุณากรอกชื่อเล่น', 'error');
 }
@@ -723,7 +692,7 @@ function exportData() {
         app: BACKUP_APP_ID,
         version: BACKUP_VERSION,
         exportedAt: new Date().toISOString(),
-        data: { wallets, transactions, budgets, nickname }
+        data: { wallets, transactions, nickname }
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -820,8 +789,7 @@ function handleImportFile(e) {
         const d = parsed && parsed.data;
         const valid = parsed && parsed.app === BACKUP_APP_ID && d &&
             Array.isArray(d.wallets) && d.wallets.length > 0 &&
-            Array.isArray(d.transactions) &&
-            typeof d.budgets === 'object' && d.budgets !== null && !Array.isArray(d.budgets);
+            Array.isArray(d.transactions);   // ไฟล์สำรองเก่าอาจมี d.budgets ติดมา ให้ข้ามไปเฉยๆ
         if (!valid) { showToast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนี้', 'error'); e.target.value = ''; return; }
 
         openConfirmModal(
@@ -831,14 +799,12 @@ function handleImportFile(e) {
             () => {
                 wallets = d.wallets;
                 transactions = d.transactions;
-                budgets = d.budgets;
                 nickname = (typeof d.nickname === 'string' && d.nickname.trim()) ? d.nickname : 'ผู้ใช้งาน';
 
                 const savedAll = safeSave('wallets', wallets) && safeSave('transactions', transactions)
-                              && safeSave('budgets', budgets) && safeSave('nickname', nickname);
+                              && safeSave('nickname', nickname);
                 if (!savedAll) return;   // safeSave แจ้งเตือนแล้ว อย่าบอกว่ากู้คืนสำเร็จ
 
-                document.getElementById('headerNickname').innerText = nickname;
                 if (document.getElementById('displayNickname')) document.getElementById('displayNickname').innerText = nickname;
                 currentSelectedWalletId = wallets[0].id;
 
@@ -862,7 +828,8 @@ function clearAllData() {
 }
 
 // Helpers & Listeners
-function formatMoney(n) { return '฿' + n.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,'); }
+function formatNumber(n) { return n.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,'); }   // ตัวเลขล้วน ไม่มีสัญลักษณ์ ฿
+function formatMoney(n) { return '฿' + formatNumber(n); }
 function formatDateDisplay(dStr) { const d=new Date(dStr); return `${d.getDate()} ${thaiMonthsShort[d.getMonth()]} ${d.getFullYear()+543}`; }
 function generateID() {
     // ID เรียงเพิ่มขึ้นเสมอ (อิงเวลาปัจจุบัน + ตัวนับกันชนภายในมิลลิวินาทีเดียวกัน) จึงไม่มีทางซ้ำ
@@ -889,7 +856,6 @@ document.addEventListener('keydown', (e) => {
         ['categoryModal', closeCategoryModal],
         ['walletSelectModal', closeWalletSelectModal],
         ['walletModal', closeWalletModal],
-        ['budgetModal', closeBudgetModal],
         ['nicknameModal', closeNicknameModal]
     ];
     for (const [id, close] of stack) {
@@ -968,7 +934,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function init() {
-    document.getElementById('headerNickname').innerText = nickname; if(document.getElementById('displayNickname')) document.getElementById('displayNickname').innerText = nickname;
+    if(document.getElementById('displayNickname')) document.getElementById('displayNickname').innerText = nickname;
     
     const currentTypeRadio = document.querySelector('input[name="type"]:checked');
     if (currentTypeRadio) {

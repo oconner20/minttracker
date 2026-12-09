@@ -73,7 +73,7 @@
             </section>
         </div>
 
-        <!-- TAB 2: เป๋าตัง (Wallet View Only) -->
+        <!-- TAB 2: เป๋าเงิน (Wallet View Only) -->
         <div id="view-wallet" class="tab-content hidden animate-fade-in !mt-0">
             <!-- เนื้อหาทั้งหมด (การ์ดกระเป๋า + ยอดรวม) อยู่กลางหน้าจอแนวตั้ง (CSS: #view-wallet > section ใน style.css) -->
             <section class="max-w-3xl mx-auto space-y-3">
@@ -128,23 +128,23 @@
                     </div>
 
                     <!-- Wallet Selection Group -->
-                    <div class="space-y-4 bg-ceramic p-4 rounded-card border border-hairline">
+                    <div class="space-y-5">
                         <!-- From Wallet -->
                         <div>
-                            <label id="walletSelectLabel" class="block text-sm font-medium text-ink mb-1">เป๋าตัง</label>
+                            <label id="walletSelectLabel" class="block text-sm font-medium text-ink mb-1">เป๋าเงิน</label>
                             <button type="button" id="walletSelectBtn" onclick="openWalletSelectModal('from')"
-                                class="w-full px-4 py-3 rounded-pill bg-white border border-hairline hover:border-green-accent focus:ring-2 focus:ring-green-light outline-none transition-all text-left flex justify-between items-center group">
-                                <span id="walletSelectText" class="text-ink font-medium truncate">-- เลือกเป๋าตัง --</span>
+                                class="w-full px-4 py-3 rounded-card bg-white border border-hairline hover:border-green-accent focus:ring-2 focus:ring-green-light outline-none transition-all text-left flex justify-between items-center group">
+                                <span id="walletSelectText" class="text-ink-soft font-medium truncate">เลือกเป๋าเงิน</span>
                                 <i class="fa-solid fa-chevron-down text-sm text-ink-soft group-hover:text-green-accent transition-colors flex-shrink-0"></i>
                             </button>
                         </div>
 
                         <!-- To Wallet (Visible only for Transfer) -->
                         <div id="toWalletGroup" class="hidden">
-                            <label class="block text-sm font-medium text-ink mb-1">ไปยังเป๋าตัง</label>
+                            <label class="block text-sm font-medium text-ink mb-1">ไปยังเป๋าเงิน</label>
                             <button type="button" id="toWalletSelectBtn" onclick="openWalletSelectModal('to')"
-                                class="w-full px-4 py-3 rounded-pill bg-white border border-hairline hover:border-transfer focus:ring-2 focus:ring-cat-denim-bd outline-none transition-all text-left flex justify-between items-center group">
-                                <span id="toWalletSelectText" class="text-ink-soft font-medium truncate">-- เลือกเป๋าตังปลายทาง --</span>
+                                class="w-full px-4 py-3 rounded-card bg-white border border-hairline hover:border-transfer focus:ring-2 focus:ring-cat-denim-bd outline-none transition-all text-left flex justify-between items-center group">
+                                <span id="toWalletSelectText" class="text-ink-soft font-medium truncate">เลือกเป๋าเงินปลายทาง</span>
                                 <i class="fa-solid fa-chevron-down text-sm text-ink-soft group-hover:text-transfer transition-colors flex-shrink-0"></i>
                             </button>
                         </div>
@@ -155,7 +155,7 @@
                         <label class="block text-sm font-medium text-ink mb-1">หมวดหมู่</label>
                         <button type="button" id="categorySelectBtn" onclick="openCategoryModal()"
                             class="w-full px-4 py-3 rounded-pill bg-ceramic border border-hairline hover:border-green-accent focus:ring-2 focus:ring-green-light outline-none transition-all text-left flex justify-between items-center group">
-                            <span id="categorySelectText" class="text-ink-soft font-medium truncate">-- เลือกหมวดหมู่ --</span>
+                            <span id="categorySelectText" class="text-ink-soft font-medium truncate">เลือกหมวดหมู่</span>
                             <i class="fa-solid fa-chevron-down text-sm text-ink-soft group-hover:text-green-accent transition-colors flex-shrink-0"></i>
                         </button>
                         
@@ -171,19 +171,16 @@
                         <div class="min-w-0">
                             <label for="amount" class="block text-sm font-medium text-ink mb-1">จำนวนเงิน (บาท)</label>
                             <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <span class="text-ink-soft font-medium">฿</span>
-                                </div>
                                 <!-- inputmode="decimal" บังคับให้มือถือ (โดยเฉพาะ iOS) ขึ้นแป้นตัวเลขล้วน
                                      ถ้ามีแค่ type="number" iOS จะยังเด้งคีย์บอร์ดตัวอักษรขึ้นมาด้วย -->
                                 <input type="number" inputmode="decimal" id="amount" placeholder="0.00" step="0.01" min="0.01" required
-                                    class="w-full pl-8 pr-4 py-3 rounded-xs bg-ceramic border border-hairline focus:border-green-accent focus:bg-white text-ink focus:ring-2 focus:ring-green-light outline-none transition-all placeholder:text-ink-soft font-bold text-lg">
+                                    class="w-full px-4 py-3 rounded-card bg-ceramic border border-hairline focus:border-green-accent focus:bg-white text-ink focus:ring-2 focus:ring-green-light outline-none transition-all placeholder:text-ink-soft font-bold text-lg">
                             </div>
                         </div>
                         <div class="min-w-0">
                             <label for="date" class="block text-sm font-medium text-ink mb-1">วันที่</label>
                             <input type="date" id="date" required
-                                class="w-full px-4 py-3 rounded-xs bg-ceramic border border-hairline focus:border-green-accent focus:bg-white text-ink focus:ring-2 focus:ring-green-light outline-none transition-all font-medium h-[54px]">
+                                class="w-full px-4 py-3 rounded-card bg-ceramic border border-hairline focus:border-green-accent focus:bg-white text-ink focus:ring-2 focus:ring-green-light outline-none transition-all font-medium h-[54px]">
                         </div>
                     </div>
 
@@ -191,11 +188,11 @@
                     <div>
                         <label for="detail" class="block text-sm font-medium text-ink mb-1">รายละเอียดเพิ่มเติม (เลือกใส่ได้)</label>
                         <input type="text" id="detail" placeholder="เช่น บันทึกช่วยจำ, โน้ตย่อ..."
-                            class="w-full px-4 py-3 rounded-xs bg-ceramic border border-hairline focus:border-green-accent focus:bg-white text-ink focus:ring-2 focus:ring-green-light outline-none transition-all placeholder:text-ink-soft">
+                            class="w-full px-4 py-3 rounded-card bg-ceramic border border-hairline focus:border-green-accent focus:bg-white text-ink focus:ring-2 focus:ring-green-light outline-none transition-all placeholder:text-ink-soft">
                     </div>
 
-                    <button type="submit" id="submitBtn" class="w-full bg-green-accent hover:bg-starbucks-green text-white font-bold py-3.5 px-4 rounded-pill transition-all transform active:scale-95 flex justify-center items-center gap-2 mt-4 shadow-none">
-                        <i class="fa-solid fa-floppy-disk"></i> บันทึกรายการ
+                    <button type="submit" id="submitBtn" class="w-full bg-green-accent hover:bg-starbucks-green text-white font-bold py-3.5 px-4 rounded-card transition-all transform active:scale-95 flex justify-center items-center gap-2 mt-4 shadow-none">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึก
                     </button>
                     <button type="button" id="cancelEditBtn" onclick="cancelEdit()" class="w-full hidden bg-hairline hover:bg-ceramic text-ink font-bold py-3.5 px-4 rounded-pill transition-all transform active:scale-95 flex justify-center items-center gap-2 mt-2 shadow-none">
                         <i class="fa-solid fa-xmark"></i> ยกเลิกการแก้ไข
@@ -388,7 +385,7 @@
                 </button>
             </div>
             <div class="p-6 overflow-y-auto custom-scrollbar">
-                <div id="categoryModalList" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                <div id="categoryModalList" class="grid grid-cols-2 gap-3"></div>
             </div>
         </div>
     </div>
@@ -399,7 +396,7 @@
         <div id="walletSelectModalContent" class="bg-white rounded-card w-full max-w-md z-10 overflow-hidden transform scale-95 opacity-0 transition-all duration-300 flex flex-col max-h-[85vh] shadow-card">
             <div class="px-6 py-5 border-b border-hairline flex justify-between items-center bg-ceramic sticky top-0 z-20">
                 <h3 class="text-xl font-bold text-ink flex items-center gap-2">
-                    <i class="fa-solid fa-wallet text-green-accent"></i> เลือกกระเป๋าเงิน
+                    <img src="assets/icons/wallet-nav.png" alt="" width="23" height="28" draggable="false" class="h-7 w-auto object-contain"> เลือกกระเป๋าเงิน
                 </h3>
                 <button type="button" onclick="closeWalletSelectModal()" aria-label="ปิดหน้าต่าง" class="w-8 h-8 flex items-center justify-center rounded-full bg-hairline text-ink-soft hover:bg-ceramic hover:text-ink transition-colors">
                     <i class="fa-solid fa-xmark"></i>

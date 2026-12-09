@@ -91,60 +91,84 @@ function setDateToCurrent() {
 setDateToCurrent();
 
 // Categories Data (Updated with Dark Mode specific utility classes)
-// หมายเหตุ: "label" ถูกบันทึกลงในรายการของผู้ใช้ (t.text) ห้ามเปลี่ยนชื่อหมวดเดิม
-// มิฉะนั้นรายการเก่าจะหาไอคอนไม่เจอและถูกแยกเป็นคนละหมวดในหน้ารายงาน
+// หมายเหตุ: "label" ถูกบันทึกลงในรายการของผู้ใช้ (t.text) ถ้าจะเปลี่ยนหรือลบชื่อหมวด
+// ให้ย้ายชื่อเดิมไปไว้ใน legacyCategories ด้านล่าง ไม่เช่นนั้นรายการเก่าจะหาไอคอนไม่เจอ
 // "group" ใช้จัดกลุ่มหัวข้อในหน้าต่างเลือกหมวดหมู่เท่านั้น (ไม่ถูกบันทึก)
 const expenseCategories = [
-    // อาหารและของใช้
-    { group: "อาหารและของใช้", label: "อาหารและเครื่องดื่ม", icon: "🍔", color: "bg-cat-clay-bg text-cat-clay-fg border-cat-clay-bd" },
-    { group: "อาหารและของใช้", label: "กาแฟ-ชานม", icon: "☕", color: "bg-cat-espresso-bg text-cat-espresso-fg border-cat-espresso-bd" },
-    { group: "อาหารและของใช้", label: "ของใช้ในบ้าน", icon: "🧺", color: "bg-cat-moss-bg text-cat-moss-fg border-cat-moss-bd" },
+    // อาหาร
+    { group: "อาหาร", label: "อาหาร", icon: "assets/icons/cat/food.png", color: "bg-cat-clay-bg text-cat-clay-fg border-cat-clay-bd" },
+    { group: "อาหาร", label: "เครื่องดื่ม", icon: "assets/icons/cat/drink.png", color: "bg-cat-espresso-bg text-cat-espresso-fg border-cat-espresso-bd" },
     // เดินทาง
-    { group: "เดินทาง", label: "ค่าเดินทาง", icon: "🚗", color: "bg-cat-denim-bg text-cat-denim-fg border-cat-denim-bd" },
-    { group: "เดินทาง", label: "น้ำมัน-ชาร์จรถ", icon: "⛽", color: "bg-cat-azure-bg text-cat-azure-fg border-cat-azure-bd" },
+    { group: "เดินทาง", label: "ค่าเดินทาง", icon: "assets/icons/cat/travel.png", color: "bg-cat-denim-bg text-cat-denim-fg border-cat-denim-bd" },
+    { group: "เดินทาง", label: "น้ำมัน", icon: "assets/icons/cat/fuel.png", color: "bg-cat-azure-bg text-cat-azure-fg border-cat-azure-bd" },
+    { group: "เดินทาง", label: "ค่าทางด่วน", icon: "assets/icons/cat/toll.png", color: "bg-cat-steel-bg text-cat-steel-fg border-cat-steel-bd" },
+    { group: "เดินทาง", label: "ค่าจอดรถ", icon: "assets/icons/cat/parking.png", color: "bg-cat-lagoon-bg text-cat-lagoon-fg border-cat-lagoon-bd" },
+    { group: "เดินทาง", label: "ค่าซ่อมบำรุงรถ", icon: "assets/icons/cat/car-repair.png", color: "bg-cat-taupe-bg text-cat-taupe-fg border-cat-taupe-bd" },
+    { group: "เดินทาง", label: "ค่าประกันรถ", icon: "assets/icons/cat/car-insurance.png", color: "bg-cat-sage-bg text-cat-sage-fg border-cat-sage-bd" },
     // ที่อยู่และบิล
-    { group: "ที่อยู่และบิล", label: "ที่พักอาศัย", icon: "🏠", color: "bg-cat-plum-bg text-cat-plum-fg border-cat-plum-bd" },
-    { group: "ที่อยู่และบิล", label: "ค่าน้ำ-ไฟ-เน็ต", icon: "💡", color: "bg-cat-honey-bg text-cat-honey-fg border-cat-honey-bd" },
-    { group: "ที่อยู่และบิล", label: "ค่าบริการรายเดือน", icon: "🔁", color: "bg-cat-lavender-bg text-cat-lavender-fg border-cat-lavender-bd" },
+    { group: "ที่อยู่และบิล", label: "ที่พักอาศัย", icon: "assets/icons/cat/housing.png", color: "bg-cat-plum-bg text-cat-plum-fg border-cat-plum-bd" },
+    { group: "ที่อยู่และบิล", label: "ค่าซ่อมแซมบ้าน", icon: "assets/icons/cat/home-repair.png", color: "bg-cat-honey-bg text-cat-honey-fg border-cat-honey-bd" },
+    { group: "ที่อยู่และบิล", label: "ของใช้ภายในบ้าน", icon: "assets/icons/cat/household.png", color: "bg-cat-moss-bg text-cat-moss-fg border-cat-moss-bd" },
+    { group: "ที่อยู่และบิล", label: "ค่าบริการรายเดือน", icon: "assets/icons/cat/subscription.png", color: "bg-cat-lavender-bg text-cat-lavender-fg border-cat-lavender-bd" },
     // ไลฟ์สไตล์
-    { group: "ไลฟ์สไตล์", label: "ช้อปปิ้ง", icon: "🛍️", color: "bg-cat-rosewood-bg text-cat-rosewood-fg border-cat-rosewood-bd" },
-    { group: "ไลฟ์สไตล์", label: "ความบันเทิง", icon: "🎬", color: "bg-cat-grape-bg text-cat-grape-fg border-cat-grape-bd" },
-    { group: "ไลฟ์สไตล์", label: "ท่องเที่ยว", icon: "✈️", color: "bg-cat-lagoon-bg text-cat-lagoon-fg border-cat-lagoon-bd" },
-    { group: "ไลฟ์สไตล์", label: "ความงาม-ดูแลตัวเอง", icon: "💅", color: "bg-cat-blush-bg text-cat-blush-fg border-cat-blush-bd" },
+    { group: "ไลฟ์สไตล์", label: "ช้อปปิ้ง", icon: "assets/icons/cat/shopping.png", color: "bg-cat-rosewood-bg text-cat-rosewood-fg border-cat-rosewood-bd" },
+    { group: "ไลฟ์สไตล์", label: "ความบันเทิง", icon: "assets/icons/cat/entertainment.png", color: "bg-cat-grape-bg text-cat-grape-fg border-cat-grape-bd" },
+    { group: "ไลฟ์สไตล์", label: "ท่องเที่ยว", icon: "assets/icons/cat/trip.png", color: "bg-cat-lagoon-bg text-cat-lagoon-fg border-cat-lagoon-bd" },
+    { group: "ไลฟ์สไตล์", label: "ดูแลตัวเอง", icon: "assets/icons/cat/selfcare.png", color: "bg-cat-blush-bg text-cat-blush-fg border-cat-blush-bd" },
     // สุขภาพและครอบครัว
-    { group: "สุขภาพและครอบครัว", label: "สุขภาพ-แพทย์", icon: "💊", color: "bg-cat-brick-bg text-cat-brick-fg border-cat-brick-bd" },
-    { group: "สุขภาพและครอบครัว", label: "ออกกำลังกาย-กีฬา", icon: "🏋️", color: "bg-cat-fern-bg text-cat-fern-fg border-cat-fern-bd" },
-    { group: "สุขภาพและครอบครัว", label: "ครอบครัว-ลูก", icon: "👨‍👩‍👧", color: "bg-cat-orchid-bg text-cat-orchid-fg border-cat-orchid-bd" },
-    { group: "สุขภาพและครอบครัว", label: "สัตว์เลี้ยง", icon: "🐾", color: "bg-cat-taupe-bg text-cat-taupe-fg border-cat-taupe-bd" },
-    { group: "สุขภาพและครอบครัว", label: "การศึกษา", icon: "🎓", color: "bg-cat-pine-bg text-cat-pine-fg border-cat-pine-bd" },
+    { group: "สุขภาพและครอบครัว", label: "ยารักษา", icon: "assets/icons/cat/medicine.png", color: "bg-cat-brick-bg text-cat-brick-fg border-cat-brick-bd" },
+    { group: "สุขภาพและครอบครัว", label: "ออกกำลังกาย", icon: "assets/icons/cat/fitness.png", color: "bg-cat-fern-bg text-cat-fern-fg border-cat-fern-bd" },
+    { group: "สุขภาพและครอบครัว", label: "ครอบครัว", icon: "assets/icons/cat/family.png", color: "bg-cat-orchid-bg text-cat-orchid-fg border-cat-orchid-bd" },
+    { group: "สุขภาพและครอบครัว", label: "สัตว์เลี้ยง", icon: "assets/icons/cat/pet.png", color: "bg-cat-taupe-bg text-cat-taupe-fg border-cat-taupe-bd" },
+    { group: "สุขภาพและครอบครัว", label: "การศึกษา", icon: "assets/icons/cat/education.png", color: "bg-cat-pine-bg text-cat-pine-fg border-cat-pine-bd" },
     // การเงินและสังคม
-    { group: "การเงินและสังคม", label: "ชำระหนี้สิน", icon: "💳", color: "bg-cat-sage-bg text-cat-sage-fg border-cat-sage-bd" },
-    { group: "การเงินและสังคม", label: "ประกัน", icon: "🛡️", color: "bg-cat-steel-bg text-cat-steel-fg border-cat-steel-bd" },
-    { group: "การเงินและสังคม", label: "ภาษี-ค่าธรรมเนียม", icon: "🧾", color: "bg-cat-pebble-bg text-cat-pebble-fg border-cat-pebble-bd" },
-    { group: "การเงินและสังคม", label: "ของขวัญ-ทำบุญ", icon: "🙏", color: "bg-cat-honey-bg text-cat-honey-fg border-cat-honey-bd" },
-    // อื่นๆ (ต้องอยู่ท้ายสุดเสมอ - เป็นตัวเปิดช่องกรอกรายละเอียดเอง)
-    { group: "อื่นๆ", label: "อื่นๆ", icon: "✨", color: "bg-cat-pebble-bg text-cat-pebble-fg border-cat-pebble-bd" }
+    { group: "การเงินและสังคม", label: "ชำระหนี้สิน", icon: "assets/icons/cat/debt.png", color: "bg-cat-sage-bg text-cat-sage-fg border-cat-sage-bd" },
+    { group: "การเงินและสังคม", label: "ประกัน", icon: "assets/icons/cat/insurance.png", color: "bg-cat-steel-bg text-cat-steel-fg border-cat-steel-bd" },
+    { group: "การเงินและสังคม", label: "ภาษี-ค่าธรรมเนียม", icon: "assets/icons/cat/tax.png", color: "bg-cat-pebble-bg text-cat-pebble-fg border-cat-pebble-bd" },
+    { group: "การเงินและสังคม", label: "ของขวัญ", icon: "assets/icons/cat/gift.png", color: "bg-cat-honey-bg text-cat-honey-fg border-cat-honey-bd" },
+    { group: "การเงินและสังคม", label: "ทำบุญ", icon: "assets/icons/cat/merit.png", color: "bg-cat-clay-bg text-cat-clay-fg border-cat-clay-bd" },
+    // อื่นๆ
+    { group: "อื่นๆ", label: "อื่นๆ", icon: "assets/icons/cat/other.png", color: "bg-cat-pebble-bg text-cat-pebble-fg border-cat-pebble-bd" }
 ];
 
 const incomeCategories = [
-    // รายได้ประจำ
-    { group: "รายได้ประจำ", label: "เงินเดือน", icon: "💵", color: "bg-cat-pine-bg text-cat-pine-fg border-cat-pine-bd" },
-    { group: "รายได้ประจำ", label: "โบนัส", icon: "🎁", color: "bg-cat-honey-bg text-cat-honey-fg border-cat-honey-bd" },
-    { group: "รายได้ประจำ", label: "ค่าล่วงเวลา-เบี้ยเลี้ยง", icon: "⏰", color: "bg-cat-moss-bg text-cat-moss-fg border-cat-moss-bd" },
-    // งานเสริมและธุรกิจ
-    { group: "งานเสริมและธุรกิจ", label: "รายได้เสริม", icon: "🚀", color: "bg-cat-azure-bg text-cat-azure-fg border-cat-azure-bd" },
-    { group: "งานเสริมและธุรกิจ", label: "ฟรีแลนซ์-รับจ้าง", icon: "💼", color: "bg-cat-denim-bg text-cat-denim-fg border-cat-denim-bd" },
-    { group: "งานเสริมและธุรกิจ", label: "ค้าขาย-ธุรกิจ", icon: "🏪", color: "bg-cat-clay-bg text-cat-clay-fg border-cat-clay-bd" },
+    // รายได้
+    { group: "รายได้", label: "เงินเดือน", icon: "assets/icons/cat/salary.png", color: "bg-cat-pine-bg text-cat-pine-fg border-cat-pine-bd" },
+    { group: "รายได้", label: "รายได้เสริม", icon: "assets/icons/cat/side-income.png", color: "bg-cat-denim-bg text-cat-denim-fg border-cat-denim-bd" },
+    { group: "รายได้", label: "รับจ้าง", icon: "assets/icons/cat/freelance.png", color: "bg-cat-azure-bg text-cat-azure-fg border-cat-azure-bd" },
     // สินทรัพย์
-    { group: "สินทรัพย์", label: "การลงทุน", icon: "📈", color: "bg-cat-lagoon-bg text-cat-lagoon-fg border-cat-lagoon-bd" },
-    { group: "สินทรัพย์", label: "เงินปันผล-ดอกเบี้ย", icon: "🏦", color: "bg-cat-sage-bg text-cat-sage-fg border-cat-sage-bd" },
-    { group: "สินทรัพย์", label: "ค่าเช่า-ให้เช่า", icon: "🏡", color: "bg-cat-plum-bg text-cat-plum-fg border-cat-plum-bd" },
+    { group: "สินทรัพย์", label: "การลงทุน", icon: "assets/icons/cat/invest.png", color: "bg-cat-lagoon-bg text-cat-lagoon-fg border-cat-lagoon-bd" },
+    { group: "สินทรัพย์", label: "ดอกเบี้ย", icon: "assets/icons/cat/interest.png", color: "bg-cat-sage-bg text-cat-sage-fg border-cat-sage-bd" },
+    { group: "สินทรัพย์", label: "ค่าเช่า", icon: "assets/icons/cat/rent.png", color: "bg-cat-plum-bg text-cat-plum-fg border-cat-plum-bd" },
     // รายรับอื่น
-    { group: "รายรับอื่น", label: "เงินได้จากผู้อื่น", icon: "🧧", color: "bg-cat-rosewood-bg text-cat-rosewood-fg border-cat-rosewood-bd" },
-    { group: "รายรับอื่น", label: "คืนเงิน-เงินทอน", icon: "↩️", color: "bg-cat-lavender-bg text-cat-lavender-fg border-cat-lavender-bd" },
-    { group: "รายรับอื่น", label: "รางวัล-โชคลาภ", icon: "🍀", color: "bg-cat-fern-bg text-cat-fern-fg border-cat-fern-bd" },
-    // อื่นๆ (ต้องอยู่ท้ายสุดเสมอ)
-    { group: "อื่นๆ", label: "อื่นๆ", icon: "✨", color: "bg-cat-pebble-bg text-cat-pebble-fg border-cat-pebble-bd" }
+    { group: "รายรับอื่น", label: "เงินได้จากผู้อื่น", icon: "assets/icons/cat/received.png", color: "bg-cat-rosewood-bg text-cat-rosewood-fg border-cat-rosewood-bd" },
+    { group: "รายรับอื่น", label: "คืนเงิน", icon: "assets/icons/cat/refund.png", color: "bg-cat-lavender-bg text-cat-lavender-fg border-cat-lavender-bd" },
+    { group: "รายรับอื่น", label: "รางวัล", icon: "assets/icons/cat/prize.png", color: "bg-cat-fern-bg text-cat-fern-fg border-cat-fern-bd" },
+    // อื่นๆ
+    { group: "อื่นๆ", label: "อื่นๆ", icon: "assets/icons/cat/other-in.png", color: "bg-cat-pebble-bg text-cat-pebble-fg border-cat-pebble-bd" }
+];
+
+// ชื่อหมวดแบบเก่า (เคยใช้ก่อนปรับชุดหมวดหมู่) — ไม่แสดงในหน้าต่างเลือก
+// เก็บไว้เพื่อให้รายการที่บันทึกไว้เดิมยังได้ไอคอนเดิมและไม่ต้องแก้ข้อมูลของผู้ใช้
+const legacyCategories = [
+    { label: "อาหารและเครื่องดื่ม", icon: "assets/icons/cat/food.png" },
+    { label: "กาแฟ-ชานม", icon: "assets/icons/cat/drink.png" },
+    { label: "ของใช้ในบ้าน", icon: "assets/icons/cat/household.png" },
+    { label: "น้ำมัน-ชาร์จรถ", icon: "assets/icons/cat/fuel.png" },
+    { label: "ค่าน้ำ-ไฟ-เน็ต", icon: "assets/icons/cat/subscription.png" },
+    { label: "ความงาม-ดูแลตัวเอง", icon: "assets/icons/cat/selfcare.png" },
+    { label: "สุขภาพ-แพทย์", icon: "assets/icons/cat/medicine.png" },
+    { label: "ออกกำลังกาย-กีฬา", icon: "assets/icons/cat/fitness.png" },
+    { label: "ครอบครัว-ลูก", icon: "assets/icons/cat/family.png" },
+    { label: "ของขวัญ-ทำบุญ", icon: "assets/icons/cat/gift.png" },
+    { label: "โบนัส", icon: "assets/icons/cat/salary.png" },
+    { label: "ค่าล่วงเวลา-เบี้ยเลี้ยง", icon: "assets/icons/cat/salary.png" },
+    { label: "ฟรีแลนซ์-รับจ้าง", icon: "assets/icons/cat/freelance.png" },
+    { label: "ค้าขาย-ธุรกิจ", icon: "assets/icons/cat/side-income.png" },
+    { label: "เงินปันผล-ดอกเบี้ย", icon: "assets/icons/cat/interest.png" },
+    { label: "ค่าเช่า-ให้เช่า", icon: "assets/icons/cat/rent.png" },
+    { label: "คืนเงิน-เงินทอน", icon: "assets/icons/cat/refund.png" },
+    { label: "รางวัล-โชคลาภ", icon: "assets/icons/cat/prize.png" }
 ];
 let selectedCategoryObj = null;
 
@@ -273,8 +297,19 @@ function deleteWallet(id) {
     );
 }
 
-function openWalletSelectModal(target = 'from') { walletSelectionTarget = target; toggleModal('walletSelectModal', true); }
+function openWalletSelectModal(target = 'from') {
+    walletSelectionTarget = target;
+    renderWalletsAndTotals(); // วาดรายการใหม่ทุกครั้งที่เปิด เพื่อให้กรอบ/เครื่องหมายถูกของตัวที่เลือกอยู่ตรงตามปลายทาง (จาก/ไป) ปัจจุบัน
+    toggleModal('walletSelectModal', true);
+}
 function closeWalletSelectModal() { toggleModal('walletSelectModal', false); }
+
+// ไม่เลือกเป๋าเงินให้ล่วงหน้า (เหมือนหมวดหมู่): ล้างค่าที่เลือกและกลับไปแสดงข้อความ "เลือกเป๋าเงิน"
+function clearFromWalletSelection() {
+    currentSelectedWalletId = null;
+    walletSelectBtn.className = "w-full px-4 py-3 rounded-card bg-white border border-hairline hover:border-green-accent outline-none transition-all text-left flex justify-between items-center group";
+    walletSelectText.innerHTML = 'เลือกเป๋าเงิน'; walletSelectText.className = 'text-ink-soft font-medium truncate';
+}
 
 function selectWalletForForm(id) {
     // หาชื่อจาก id เองแล้ว escape ก่อนแสดง จึงไม่ต้องฝากชื่อไว้ใน onclick อีก (ชื่อที่มี ' หรือ " จะไม่ทำให้พัง)
@@ -283,11 +318,11 @@ function selectWalletForForm(id) {
     if (walletSelectionTarget === 'from') {
         currentSelectedWalletId = id;
         walletSelectBtn.className = "w-full px-4 py-3 rounded-card border border-green-accent bg-green-light focus:ring-2 focus:ring-green-light outline-none transition-all text-left flex justify-between items-center group";
-        walletSelectText.innerHTML = `<span class="flex items-center gap-2 min-w-0 pr-2"><i class="fa-solid fa-wallet text-green-accent shrink-0"></i> <span class="text-ink font-bold truncate">${name}</span></span>`;
+        walletSelectText.innerHTML = `<span class="flex items-center gap-2 min-w-0 pr-2"><img src="assets/icons/cash.png" alt="" width="27" height="24" draggable="false" class="h-6 w-auto shrink-0 object-contain"> <span class="text-ink font-bold truncate">${name}</span></span>`;
     } else if (walletSelectionTarget === 'to') {
         transferToWalletId = id;
         toWalletSelectBtn.className = "w-full px-4 py-3 rounded-card border border-transfer bg-gold-lightest focus:ring-2 focus:ring-gold-light outline-none transition-all text-left flex justify-between items-center group";
-        toWalletSelectText.innerHTML = `<span class="flex items-center gap-2 min-w-0 pr-2"><i class="fa-solid fa-wallet text-transfer shrink-0"></i> <span class="text-ink font-bold truncate">${name}</span></span>`;
+        toWalletSelectText.innerHTML = `<span class="flex items-center gap-2 min-w-0 pr-2"><img src="assets/icons/cash.png" alt="" width="27" height="24" draggable="false" class="h-6 w-auto shrink-0 object-contain"> <span class="text-ink font-bold truncate">${name}</span></span>`;
     }
     closeWalletSelectModal();
 }
@@ -305,21 +340,10 @@ function renderWalletsAndTotals() {
         grandTotalNetWorth += currentBalance;
         const safeName = escapeHTML(wallet.name); // ใช้แสดงชื่อกระเป๋าทุกจุดในลูปนี้แบบปลอดภัย
 
-        // View in Tab 2
-        // ทุกกระเป๋าใช้รูปแบบเดียวกับการ์ดรายรับ/รายจ่ายหน้าแรก (ซ้าย = container ที่มีรูปเหนือชื่อ กว้างเท่ากันทุกการ์ด ชิดซ้าย / ขวา = ยอดเงินชิดขวา)
-        // ทุกกระเป๋าใช้รูปปึกธนบัตรเหมือนกัน (ตัดขอบโปร่งใสแล้ว 40x35px)
-        const walletCardIcon = '<img src="assets/icons/cash.png" alt="" width="40" height="35" draggable="false" class="w-10 h-auto object-contain">';
-        const balText = formatNumber(currentBalance);
-        // ยอดเงินห้ามถูกตัด: ลดขนาดตัวเลขตามความยาว แล้วให้ "ชื่อกระเป๋า" เป็นฝ่ายถูกตัดแทน (การ์ดอยู่ในตารางครึ่งแถว)
-        const balSize = walletBalSizeClass(balText);
+        // View in Tab 2 (การ์ดหน้ากระเป๋าเงิน) — เนื้อหาการ์ดสร้างจาก walletCardContent() ตัวเดียวกับตัวเลือกในหน้าต่างเลือกกระเป๋า
         const walletCardHtml = `
             <div class="bg-white rounded-card p-6 min-h-[98px] shadow-card transition-all-ease flex items-center justify-between gap-3">
-                <!-- container ชิดซ้ายของการ์ด ความกว้างเท่ากันทุกการ์ด = ความกว้างของชื่อที่ยาวที่สุด (ไม่เกิน 42% ของการ์ด) ตั้งค่าโดย fitWalletInfoWidth(): รูปทุกการ์ดจึงตรงกันและอยู่กลางชื่อ -->
-                <div class="wallet-info flex flex-col items-center gap-1 min-w-0 shrink-0" style="width:min(var(--wallet-info-w,100%),42%,calc(100% - var(--wallet-bal-w,0px) - 0.75rem))">
-                    ${walletCardIcon}
-                    <h3 class="text-lg font-semibold text-ink tracking-wider truncate max-w-full text-center" title="${safeName}">${safeName}</h3>
-                </div>
-                <p class="${balSize} font-bold tracking-tight shrink-0 ml-auto whitespace-nowrap text-right ${currentBalance < 0 ? 'text-expense' : 'text-ink'}">${balText}</p>
+                ${walletCardContent(safeName, currentBalance)}
             </div>`;
         document.getElementById('walletList').insertAdjacentHTML('beforeend', walletCardHtml);
 
@@ -327,23 +351,18 @@ function renderWalletsAndTotals() {
         const isSelected = (walletSelectionTarget === 'from' && currentSelectedWalletId === wallet.id) || (walletSelectionTarget === 'to' && transferToWalletId === wallet.id);
         const bgSelectClass = isSelected 
             ? (walletSelectionTarget==='from' ? 'border-green-accent bg-green-light ' : 'border-transfer bg-gold-lightest ') 
-            : 'border-hairline bg-white hover:border-hairline ';
+            : '';
         
-        const iconBgClass = walletSelectionTarget==='to' ? 'bg-gold-lightest text-transfer ' : 'bg-green-light text-green-accent ';
         const checkIconColor = walletSelectionTarget==='to' ? 'text-transfer ' : 'text-green-accent ';
 
+        // ตัวเลือกในหน้าต่างเลือกกระเป๋า: รูปแบบเดียวกับการ์ดหน้ากระเป๋าเงิน (พื้นขาว+เงา) ถ้าเลือกอยู่ใช้กรอบสี+พื้นอ่อน และมีเครื่องหมายถูกมุมขวาบน
+        // ย่อ 20% จากการ์ดหน้ากระเป๋า: padding 24 -> 19px (p-[17px] + border-2), สูงขั้นต่ำ 98 -> 78px, gap 12 -> 10px / กรอบที่ไม่ได้เลือกเป็นเทา #c4c9cd (ชัดกว่า hairline เดิม) ตัวที่เลือกใช้กรอบสีตามเดิม
         document.getElementById('walletSelectModalList').insertAdjacentHTML('beforeend', `
-            <button type="button" onclick="selectWalletForForm(${wallet.id})" class="w-full p-4 rounded-pill border-2 transition-all transform active:scale-95 flex justify-between items-center ${bgSelectClass}">
-                <div class="flex items-center gap-3 min-w-0 flex-1">
-                    <div class="w-10 h-10 rounded-full ${iconBgClass} flex items-center justify-center shrink-0"><i class="fa-solid fa-wallet"></i></div>
-                    <div class="text-left min-w-0 flex-1 pr-2">
-                        <p class="font-bold text-ink truncate">${safeName}</p>
-                        <p class="text-xs font-medium text-ink-soft truncate w-full">ยอดเงิน: <span class="${currentBalance < 0 ? 'text-expense ' : ''}">${formatMoney(currentBalance)}</span></p>
-                    </div>
-                </div>
-                ${isSelected ? `<div class="shrink-0"><i class="fa-solid fa-circle-check text-2xl ${checkIconColor}"></i></div>` : ''}
+            <button type="button" onclick="selectWalletForForm(${wallet.id})" class="relative w-full p-[17px] min-h-[78px] rounded-card border-2 shadow-card transition-all transform active:scale-95 flex items-center justify-between gap-2.5 text-left ${isSelected ? bgSelectClass : 'border-[#c4c9cd] bg-white '}">
+                ${walletCardContent(safeName, currentBalance, true)}
+                ${isSelected ? `<i class="fa-solid fa-circle-check absolute top-1.5 right-1.5 text-base ${checkIconColor}"></i>` : ''}
             </button>`);
-        
+
         // Settings Tab List
         if(settingsWalletList) {
             settingsWalletList.insertAdjacentHTML('beforeend', `
@@ -377,9 +396,9 @@ function renderWalletsAndTotals() {
         `);
     }
 
-    if (!currentSelectedWalletId || !wallets.find(w => w.id === currentSelectedWalletId)) {
-        if (wallets.length > 0) { walletSelectionTarget = 'from'; selectWalletForForm(wallets[0].id, wallets[0].name); }
-    }
+    // กระเป๋าที่เลือกไว้ถูกลบไปแล้ว → ล้างค่า (ไม่เลือกให้ใหม่เอง ให้ผู้ใช้เลือกเอง)
+    if (currentSelectedWalletId && !wallets.find(w => w.id === currentSelectedWalletId)) clearFromWalletSelection();
+    if (transferToWalletId && !wallets.find(w => w.id === transferToWalletId)) clearToWalletSelection();
     const netWorthEl = document.getElementById('totalNetWorthWalletPage');
     const netWorthText = formatNumber(grandTotalNetWorth);
     netWorthEl.innerText = netWorthText;
@@ -387,6 +406,24 @@ function renderWalletsAndTotals() {
     netWorthEl.classList.remove('text-3xl', 'text-2xl', 'text-xl', 'sm:text-3xl');
     netWorthEl.classList.add(walletBalSizeClass(netWorthText));
     fitWalletInfoWidth();
+}
+
+// เนื้อหาภายในการ์ดกระเป๋า (ใช้ทั้งหน้ากระเป๋าเงินและตัวเลือกในหน้าต่างเลือกกระเป๋า):
+// ซ้าย = container (รูปปึกธนบัตรเหนือชื่อ กึ่งกลางกัน) กว้างเท่ากันทุกการ์ด / ขวา = ยอดเงินชิดขวา ขนาดตามกฎ walletBalSizeClass
+// ความกว้าง container คำนวณจาก CSS var ที่ fitWalletInfoWidth() ตั้งไว้ (ชื่อที่ยาวที่สุด, ไม่เกิน 42%, เหลือที่ให้ยอดเงินที่ยาวที่สุด)
+// compact = true: เล็กลง 20% (ใช้ในตัวเลือกของหน้าต่างเลือกกระเป๋า) — รูป 40->32px, ชื่อ 18->14.4px, ยอดเงิน 30/24/20 -> 24/19.2/16px
+function walletCardContent(safeName, balance, compact = false) {
+    const balText = formatNumber(balance);
+    const full = walletBalSizeClass(balText);
+    const balCls = compact ? ({ 'text-3xl': 'text-2xl', 'text-2xl': 'text-[19.2px] leading-8', 'text-xl': 'text-base' })[full] : full;
+    const imgCls = compact ? 'w-8' : 'w-10', imgW = compact ? 32 : 40, imgH = compact ? 28 : 35;
+    const nameCls = compact ? 'text-[14.4px]' : 'text-lg';
+    return `
+                <div class="wallet-info flex flex-col items-center gap-1 min-w-0 shrink-0" style="width:min(var(--wallet-info-w,100%),42%,calc(100% - var(--wallet-bal-w,0px) - 0.75rem))">
+                    <img src="assets/icons/cash.png" alt="" width="${imgW}" height="${imgH}" draggable="false" class="${imgCls} h-auto object-contain">
+                    <h3 class="${nameCls} font-semibold text-ink tracking-wider truncate max-w-full text-center" title="${safeName}">${safeName}</h3>
+                </div>
+                <p class="${balCls} font-bold tracking-tight shrink-0 ml-auto whitespace-nowrap text-right ${balance < 0 ? 'text-expense' : 'text-ink'}">${balText}</p>`;
 }
 
 // ขนาดตัวเลขยอดเงินในการ์ดกระเป๋า: ไม่เกิน 15 ตัวอักษร (รวมจุดและลูกน้ำ) = 30px, 16-18 = 24px, มากกว่านั้น = 20px
@@ -406,9 +443,12 @@ function fitWalletInfoWidth() {
     const width = (cls, text) => { probe.className = cls + ' whitespace-nowrap'; probe.textContent = text; return Math.ceil(probe.getBoundingClientRect().width); };
     // อย่างน้อยเท่ารูป (40px) และเท่าคำว่า "ยอดรวม" (การ์ดยอดรวมใช้ container ความกว้างเดียวกัน ห้ามแคบกว่าชื่อของมันเอง)
     let widestName = Math.max(40, width('text-lg font-semibold tracking-wider', 'ยอดรวม'));
+    let widestWalletName = 40; // ชื่อกระเป๋าที่ยาวที่สุดเท่านั้น (ไม่รวม "ยอดรวม") ใช้คิดขนาดของตัวเลือกในหน้าต่างเลือกกระเป๋า
     let widestBal = 0;
     wallets.forEach(w => {
-        widestName = Math.max(widestName, width('text-lg font-semibold tracking-wider', w.name));
+        const nw = width('text-lg font-semibold tracking-wider', w.name);
+        widestName = Math.max(widestName, nw);
+        widestWalletName = Math.max(widestWalletName, nw);
         const t = formatNumber(getWalletBalance(w.id));
         widestBal = Math.max(widestBal, width(walletBalSizeClass(t) + ' font-bold tracking-tight', t));
     });
@@ -417,6 +457,12 @@ function fitWalletInfoWidth() {
     probe.remove();
     list.style.setProperty('--wallet-info-w', widestName + 'px');
     list.style.setProperty('--wallet-bal-w', widestBal + 'px');
+    // ตัวเลือกในหน้าต่างเลือกกระเป๋าเล็กลง 20% → ความกว้างที่วัดได้คูณ 0.8 (ตัวอักษร/ภาพทุกส่วนย่อสัดส่วนเดียวกัน)
+    const modalList = document.getElementById('walletSelectModalList');
+    if (modalList) {
+        modalList.style.setProperty('--wallet-info-w', Math.max(32, Math.ceil(widestWalletName * 0.8)) + 'px');
+        modalList.style.setProperty('--wallet-bal-w', Math.ceil(widestBal * 0.8) + 'px');
+    }
     list.parentElement.style.setProperty('--total-bal-w', totalBal + 'px');
     syncWalletInfoPx();
 }
@@ -434,21 +480,17 @@ document.querySelectorAll('input[name="type"]').forEach(radio => {
     radio.addEventListener('change', (e) => {
         const type = e.target.value;
         if (type === 'transfer') {
-            walletSelectLabel.innerText = "จากเป๋าตัง";
+            walletSelectLabel.innerText = "จากเป๋าเงิน";
             toWalletGroup.classList.remove('hidden');
             categoryGroup.classList.add('hidden');
-            if (!transferToWalletId && wallets.length > 1) {
-                const targetWallet = wallets.find(w => w.id !== currentSelectedWalletId) || wallets[1];
-                walletSelectionTarget = 'to'; selectWalletForForm(targetWallet.id, targetWallet.name);
-            }
         } else {
-            walletSelectLabel.innerText = type === 'income' ? "เป๋าตัง" : "เป๋าตัง";
+            walletSelectLabel.innerText = type === 'income' ? "เป๋าเงิน" : "เป๋าเงิน";
             toWalletGroup.classList.add('hidden');
             categoryGroup.classList.remove('hidden');
             populateCategoryModal(type);
             selectedCategoryObj = null;
             categorySelectBtn.className = "w-full px-4 py-3 rounded-card bg-white border border-hairline hover:border-green-accent outline-none transition-all text-left flex justify-between items-center group";
-            categorySelectText.innerHTML = '-- เลือกหมวดหมู่ --'; categorySelectText.className = 'text-ink-soft font-medium truncate';
+            categorySelectText.innerHTML = 'เลือกหมวดหมู่'; categorySelectText.className = 'text-ink-soft font-medium truncate';
             customCategoryContainer.classList.add('hidden'); customCategoryInput.value = '';
         }
     });
@@ -465,7 +507,7 @@ function populateCategoryModal(type) {
         if (cat.group && cat.group !== lastGroup) {
             lastGroup = cat.group;
             listEl.insertAdjacentHTML('beforeend', `
-                <div class="col-span-2 sm:col-span-3 flex items-center gap-3 pt-3 first:pt-0">
+                <div class="col-span-2 flex items-center gap-3 pt-3 first:pt-0">
                     <span class="text-[11px] font-bold uppercase tracking-widest text-ink-soft whitespace-nowrap">${cat.group}</span>
                     <span class="flex-1 h-px bg-ceramic"></span>
                 </div>`);
@@ -473,16 +515,16 @@ function populateCategoryModal(type) {
         // ส่งเฉพาะฟิลด์ที่จำเป็นเข้า onclick (ไม่ต้องส่ง group)
         const payload = JSON.stringify({ label: cat.label, icon: cat.icon, color: cat.color });
         listEl.insertAdjacentHTML('beforeend', `
-            <button type="button" onclick='handleCategorySelect(${payload})' class="flex flex-col items-center justify-center p-4 rounded-pill border-2 transition-all transform active:scale-95 hover:bg-ceramic ${cat.color}">
-                <span class="text-3xl mb-2 filter drop-shadow-sm">${cat.icon}</span>
-                <span class="text-xs font-bold text-center leading-tight w-full truncate px-1">${cat.label}</span>
+            <button type="button" onclick='handleCategorySelect(${payload})' class="flex flex-col items-center justify-center px-2 py-4 rounded-card border-2 border-[#c4c9cd] bg-ceramic text-ink transition-all transform active:scale-95 hover:bg-hairline">
+                ${catIconHtml(cat.icon, 'h-12 w-12 mb-2', 'text-3xl mb-2', 'text-3xl mb-2 filter drop-shadow-sm')}
+                <span class="text-[14.4px] font-bold text-center leading-tight w-full truncate">${cat.label}</span>
             </button>`);
     });
 }
 function handleCategorySelect(cat) {
     selectedCategoryObj = cat;
     categorySelectBtn.className = "w-full px-4 py-3 rounded-card border border-green-accent bg-green-light focus:ring-2 focus:ring-green-light outline-none transition-all text-left flex justify-between items-center group";
-    categorySelectText.innerHTML = `<span class="flex items-center gap-2 min-w-0"><span class="text-xl shrink-0">${cat.icon}</span> <span class="text-ink font-bold truncate">${cat.label}</span></span>`;
+    categorySelectText.innerHTML = `<span class="flex items-center gap-2 min-w-0">${catIconHtml(cat.icon, 'h-6 w-6 shrink-0', 'text-xl shrink-0', 'text-xl shrink-0')} <span class="text-ink font-bold truncate">${cat.label}</span></span>`;
     if (cat.label === 'อื่นๆ') { customCategoryContainer.classList.remove('hidden'); setTimeout(() => customCategoryInput.focus(), 300); } 
     else { customCategoryContainer.classList.add('hidden'); customCategoryInput.value = ''; }
     closeCategoryModal();
@@ -496,6 +538,9 @@ function addTransaction(e) {
     const wId = currentSelectedWalletId; 
     const dText = detailInput.value.trim();
     let tx = null;
+
+    // ต้องเลือกเป๋าเงินเอง (ไม่มีค่าเริ่มต้น)
+    if (!wId || !wallets.find(w => w.id === wId)) { showToast('กรุณาเลือกเป๋าเงิน', 'error'); openWalletSelectModal('from'); return; }
 
     if (type === 'transfer') {
         if (currentSelectedWalletId === transferToWalletId) { showToast('ไม่สามารถโอนไปกระเป๋าเดียวกันได้', 'error'); return; }
@@ -560,7 +605,7 @@ function removeTransaction(id) {
 
 function cancelEdit() {
     editingId = null; resetFormPartial(); setDateToCurrent();
-    document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึกรายการ';
+    document.getElementById('submitBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i> บันทึก';
     document.getElementById('submitBtn').className = "w-full bg-green-accent hover:bg-starbucks-green text-white font-bold py-3.5 px-4 rounded-card transition-all transform active:scale-95 flex justify-center items-center gap-2 mt-4 shadow-none";
     document.getElementById('cancelEditBtn').classList.add('hidden');
 }
@@ -570,10 +615,13 @@ function resetFormPartial() {
     const event = new Event('change');
     document.querySelector('input[name="type"][value="expense"]').dispatchEvent(event);
 
-    if(wallets.length > 0) { walletSelectionTarget = 'from'; selectWalletForForm(wallets[0].id, wallets[0].name); }
+    clearFromWalletSelection();
+    clearToWalletSelection();
+}
+function clearToWalletSelection() {
     transferToWalletId = null; 
     toWalletSelectBtn.className = "w-full px-4 py-3 rounded-card bg-white border border-hairline hover:border-transfer outline-none transition-all text-left flex justify-between items-center group";
-    toWalletSelectText.innerHTML = '-- เลือกเป๋าตังปลายทาง --';
+    toWalletSelectText.innerHTML = 'เลือกเป๋าเงินปลายทาง';
 }
 
 // --- สร้างข้อมูลสำหรับแสดงผลรายการ (ใช้ร่วมกันทั้งประวัติรายการและรายการล่าสุดหน้าแรก) ---
@@ -593,7 +641,7 @@ function getTxView(t) {
         isExp = t.amount < 0; 
         wName = `<span class="truncate">${escapeHTML(wallets.find(w => w.id === t.walletId)?.name || 'ลบไปแล้ว')}</span>`;
         const icon = getIconForTransaction(t.text, t.type); 
-        iconHtml = icon.startsWith('fa-') ? `<i class="fa-solid ${icon} ${isExp?'text-expense ':'text-income '} text-lg sm:text-xl"></i>` : `<span class="text-xl sm:text-2xl">${icon}</span>`;
+        iconHtml = catIconHtml(icon, 'h-7 w-7 sm:h-8 sm:w-8', `${isExp?'text-expense ':'text-income '} text-lg sm:text-xl`, 'text-xl sm:text-2xl');
         dHtml = t.detail ? `<div class="text-[11px] text-ink-soft mt-1.5 flex items-start gap-1"><i class="fa-regular fa-comment-dots mt-[2px] opacity-70"></i><span class="line-clamp-2 leading-snug">${escapeHTML(t.detail)}</span></div>` : '';
         amountStr = `${isExp?'-':'+'}${formatMoney(Math.abs(t.amount))}`;
         amountClass = isExp ? 'text-expense ' : 'text-income ';
@@ -752,7 +800,7 @@ function updateCategoryBreakdown(txs) {
         items.forEach(t => { const amt = Math.abs(t.amount); totals[t.text] = (totals[t.text] || 0) + amt; sum += amt; });
         Object.entries(totals).sort((a,b) => b[1]-a[1]).forEach(([name, amt]) => {
             const icon = getIconForTransaction(name, type); const isInc = type === 'income';
-            const iconHtml = icon.startsWith('fa-') ? `<i class="fa-solid ${icon} ${isInc?'text-income ':'text-expense '}"></i>` : `<span>${icon}</span>`;
+            const iconHtml = catIconHtml(icon, 'h-6 w-6', isInc?'text-income ':'text-expense ', '');
             listEl.insertAdjacentHTML('beforeend', `
                 <div class="flex items-center justify-between text-sm">
                     <div class="flex items-center gap-3 flex-1 truncate pr-4">
@@ -906,7 +954,7 @@ function handleImportFile(e) {
                 if (!savedAll) return;   // safeSave แจ้งเตือนแล้ว อย่าบอกว่ากู้คืนสำเร็จ
 
                 if (document.getElementById('displayNickname')) document.getElementById('displayNickname').innerText = nickname;
-                currentSelectedWalletId = wallets[0].id;
+                clearFromWalletSelection(); clearToWalletSelection();
 
                 updateValues();
                 showToast('กู้คืนข้อมูลเรียบร้อย');
@@ -921,7 +969,7 @@ function handleImportFile(e) {
 function clearAllData() {
     openConfirmModal(
         '<i class="fa-solid fa-triangle-exclamation text-expense"></i> ล้างข้อมูลทั้งหมด',
-        'ข้อมูลประวัติและเป๋าตังทั้งหมดจะถูกลบทิ้ง และกู้คืนไม่ได้!',
+        'ข้อมูลประวัติและเป๋าเงินทั้งหมดจะถูกลบทิ้ง และกู้คืนไม่ได้!',
         'bg-expense hover:bg-expense ',
         () => { localStorage.clear(); showToast('ล้างข้อมูลเรียบร้อย กำลังเริ่มระบบ...', 'info'); setTimeout(() => location.reload(), 1000); }
     );
@@ -940,12 +988,20 @@ function generateID() {
 }
 generateID._last = 0;
 function updateLocalStorage() { return safeSave('transactions', transactions); }
+// ไอคอนหมวดหมู่: path ของรูป (assets/...) / ชื่อคลาส Font Awesome (fa-...) / อีโมจิ — คืน HTML ที่เหมาะกับชนิดนั้น
+// cls = คลาสขนาดของรูป, faCls/emojiCls = คลาสของไอคอนชนิดอื่น
+function catIconHtml(icon, cls, faCls = '', emojiCls = '') {
+    if (icon.startsWith('assets/')) return `<img src="${icon}" alt="" draggable="false" class="${cls} object-contain">`;
+    if (icon.startsWith('fa-')) return `<i class="fa-solid ${icon} ${faCls}"></i>`;
+    return `<span class="${emojiCls}">${icon}</span>`;
+}
 function getIconForTransaction(text, type) {
     // ค้นในชุดที่ตรงกับประเภทรายการก่อน แล้วค่อยค้นชุดรวมเผื่อข้อมูลเก่าที่ type ไม่ตรง
     // (เดิมค้นชุดรวมอย่างเดียว ถ้าวันหลังมีชื่อหมวดซ้ำกันทั้งฝั่งรับและจ่ายจะได้ไอคอนผิด)
     const own = (type === 'income' ? incomeCategories : expenseCategories).find(c => c.label === text);
     const found = own || [...incomeCategories, ...expenseCategories].find(c => c.label === text);
-    return found ? found.icon : (type === 'income' ? 'fa-sack-dollar' : 'fa-basket-shopping');
+    const old = found || legacyCategories.find(c => c.label === text);
+    return old ? old.icon : (type === 'income' ? 'fa-sack-dollar' : 'fa-basket-shopping');
 }
 
 // กด Escape เพื่อปิดหน้าต่างที่เปิดอยู่ (ไล่จากชั้นบนสุดลงล่าง ตามลำดับ z-index)

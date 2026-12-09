@@ -517,7 +517,7 @@ function populateCategoryModal(type) {
         listEl.insertAdjacentHTML('beforeend', `
             <button type="button" onclick='handleCategorySelect(${payload})' class="flex flex-col items-center justify-center px-2 py-4 rounded-card border-2 border-[#c4c9cd] bg-ceramic text-ink transition-all transform active:scale-95 hover:bg-hairline">
                 ${catIconHtml(cat.icon, 'h-12 w-12 mb-2', 'text-3xl mb-2', 'text-3xl mb-2 filter drop-shadow-sm')}
-                <span class="text-[14.4px] font-bold text-center leading-tight w-full truncate">${cat.label}</span>
+                <span class="text-[14.4px] font-bold text-center leading-tight w-full truncate py-1.5 -my-1.5">${cat.label}</span>
             </button>`);
     });
 }
@@ -718,7 +718,7 @@ function renderRecentList(monthTxs) {
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-card ${v.bgIconClass} flex items-center justify-center flex-shrink-0">${v.iconHtml}</div>
                     <div class="flex flex-col min-w-0 flex-1">
-                        <p class="font-bold text-ink truncate text-sm leading-snug">${escapeHTML(t.text)}</p>
+                        <p class="font-bold text-ink truncate text-sm leading-snug py-1.5 -my-1.5">${escapeHTML(t.text)}</p>
                         <div class="flex items-center gap-1 text-xs text-ink-soft mt-0.5 min-w-0">
                             <span class="whitespace-nowrap">${formatDateDisplay(t.date)}</span>
                             <span>·</span>
@@ -773,7 +773,7 @@ function updateValues() {
                     <div class="flex items-center gap-3">
                         <div class="w-12 h-12 rounded-card ${bgIconClass} flex items-center justify-center flex-shrink-0">${iconHtml}</div>
                         <div class="flex flex-col min-w-0 flex-1">
-                            <p class="font-bold text-ink truncate text-base leading-snug">${escapeHTML(t.text)}</p>
+                            <p class="font-bold text-ink truncate text-base leading-snug py-1.5 -my-1.5">${escapeHTML(t.text)}</p>
                             <div class="flex flex-col items-start gap-1 text-xs text-ink-soft mt-1 min-w-0 w-full">
                                 <span class="whitespace-nowrap">${formatDateDisplay(t.date)}</span>
                                 <span class="flex items-center bg-ceramic px-2 py-0.5 rounded-xs min-w-0 max-w-full"><i class="fa-solid fa-wallet opacity-60 mr-1.5 shrink-0"></i>${wName}</span>

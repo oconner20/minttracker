@@ -404,7 +404,8 @@ function fitWalletInfoWidth() {
     probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0';
     document.body.appendChild(probe);
     const width = (cls, text) => { probe.className = cls + ' whitespace-nowrap'; probe.textContent = text; return Math.ceil(probe.getBoundingClientRect().width); };
-    let widestName = 40; // อย่างน้อยเท่ารูป (40px)
+    // อย่างน้อยเท่ารูป (40px) และเท่าคำว่า "ยอดรวม" (การ์ดยอดรวมใช้ container ความกว้างเดียวกัน ห้ามแคบกว่าชื่อของมันเอง)
+    let widestName = Math.max(40, width('text-lg font-semibold tracking-wider', 'ยอดรวม'));
     let widestBal = 0;
     wallets.forEach(w => {
         widestName = Math.max(widestName, width('text-lg font-semibold tracking-wider', w.name));

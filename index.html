@@ -85,9 +85,9 @@
                 <!-- รูปแบบเดียวกับการ์ดกระเป๋า: ซ้าย = container (รูปเหนือหัวข้อ กึ่งกลางกัน) กว้างเท่า container ของการ์ดกระเป๋า (--wallet-info-px)
                      เพื่อให้รูปตรงกับรูปของการ์ดกระเป๋า / ขวา = ยอดเงินชิดขวา ขนาดตามกฎเดียวกัน (JS: walletBalSizeClass) -->
                 <div class="bg-house-green text-white rounded-card p-6 min-h-[98px] transition-all-ease shadow-card flex items-center justify-between gap-3">
-                    <div class="flex flex-col items-center gap-1 min-w-0 shrink-0" style="width:min(var(--wallet-info-px,auto),calc(100% - var(--total-bal-w,0px) - 0.75rem))">
+                    <div class="flex flex-col items-center gap-1 min-w-max shrink-0" style="width:min(var(--wallet-info-px,auto),calc(100% - var(--total-bal-w,0px) - 0.75rem))">
                         <img src="assets/icons/wallet.png" alt="" width="36" height="40" draggable="false" class="h-10 w-auto object-contain">
-                        <p class="text-lg font-semibold text-white tracking-wider truncate max-w-full">ยอดรวม</p>
+                        <p class="text-lg font-semibold text-white tracking-wider whitespace-nowrap">ยอดรวม</p>
                     </div>
                     <h2 class="text-3xl font-bold text-white tracking-tight shrink-0 ml-auto whitespace-nowrap text-right" id="totalNetWorthWalletPage">0.00</h2>
                 </div>

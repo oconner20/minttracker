@@ -58,14 +58,14 @@ input:-webkit-autofill:active {
     -webkit-text-fill-color: rgba(0, 0, 0, 0.87) !important;
 }
 
-/* iOS/Safari จัดข้อความใน input[type="date"] ไว้กึ่งกลางโดยปริยาย
-   ทำให้ไม่ตรงแนวกับช่องกรอกอื่นที่ชิดซ้ายทั้งหมด
+/* ข้อความวันที่ในช่อง input[type="date"] จัดกึ่งกลางช่อง (ให้เหมือนช่องจำนวนเงิน)
+   ต้องระบุเองทั้งสองจุด เพราะ WebKit (iOS/Safari) มีค่าเริ่มต้นของตัวเอง
    ::-webkit-date-and-time-value คือส่วนที่เก็บตัวข้อความวันที่บน WebKit */
 input[type="date"]::-webkit-date-and-time-value {
-    text-align: left;
+    text-align: center;
 }
 input[type="date"] {
-    text-align: left;
+    text-align: center;
     /* input[type="date"] มีความกว้างตามธรรมชาติจากเนื้อหาข้างใน (เช่น "21 ส.ค. 2569")
        ถ้าไม่จัดการ ช่องจะดันขยายทะลุขอบการ์ดบนจอแคบ โดยเฉพาะ iOS
        - appearance: none  ทำให้ WebKit ยอมใช้ความกว้างที่เรากำหนด แทนความกว้างตามเนื้อหา

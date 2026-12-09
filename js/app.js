@@ -530,11 +530,46 @@ function handleCategorySelect(cat) {
     closeCategoryModal();
 }
 
+// --- ช่องจำนวนเงิน: ใส่ลูกน้ำคั่นหลักพันให้อัตโนมัติขณะพิมพ์ ---
+// ยอมรับเฉพาะตัวเลขกับจุดทศนิยม 1 จุด (ทศนิยมไม่เกิน 2 ตำแหน่ง, จำนวนเต็มไม่เกิน 12 หลัก)
+function formatAmountText(raw) {
+    let clean = String(raw).replace(/[^\d.]/g, '');
+    const dot = clean.indexOf('.');
+    let intPart = dot === -1 ? clean : clean.slice(0, dot);
+    let decPart = dot === -1 ? null : clean.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+    intPart = intPart.replace(/^0+(?=\d)/, '').slice(0, 12);
+    const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decPart === null ? grouped : (grouped === '' ? '0' : grouped) + '.' + decPart;
+}
+function getAmountValue() { return parseFloat(amount.value.replace(/,/g, '')); }
+function applyAmountFormat() {
+    // จำตำแหน่งเคอร์เซอร์ด้วยจำนวนตัวเลข/จุดที่อยู่ก่อนหน้า แล้ววางกลับหลังจัดรูปแบบใหม่ (ไม่ให้เคอร์เซอร์กระโดดไปท้ายช่อง)
+    const before = amount.value.slice(0, amount.selectionStart ?? amount.value.length).replace(/[^\d.]/g, '').length;
+    const formatted = formatAmountText(amount.value);
+    if (formatted === amount.value) return;
+    amount.value = formatted;
+    let pos = 0, seen = 0;
+    while (pos < formatted.length && seen < before) { if (formatted[pos] !== ',') seen++; pos++; }
+    amount.setSelectionRange(pos, pos);
+}
+amount.addEventListener('input', applyAmountFormat);
+// กด Backspace/Delete ติดกับลูกน้ำ: ลบตัวเลขที่อยู่ถัดจากลูกน้ำแทน (ไม่งั้นลูกน้ำที่ลบจะถูกใส่กลับทันทีและดูเหมือนกดแล้วไม่มีอะไรเกิดขึ้น)
+amount.addEventListener('keydown', (e) => {
+    if ((e.key !== 'Backspace' && e.key !== 'Delete') || amount.selectionStart !== amount.selectionEnd) return;
+    const pos = amount.selectionStart, back = e.key === 'Backspace';
+    if (amount.value[back ? pos - 1 : pos] !== ',') return;
+    e.preventDefault();
+    if (back ? pos < 2 : pos + 1 >= amount.value.length) return;
+    amount.setRangeText('', back ? pos - 2 : pos, back ? pos : pos + 2, 'end');
+    applyAmountFormat();
+});
+
 // Transaction Logic
 function addTransaction(e) {
     e.preventDefault();
     const type = document.querySelector('input[name="type"]:checked').value;
-    const amountValue = Math.abs(amount.value);
+    const amountValue = getAmountValue();
+    if (!(amountValue > 0)) { showToast('กรุณาใส่จำนวนเงินให้ถูกต้อง', 'error'); amount.focus(); return; }
     const wId = currentSelectedWalletId; 
     const dText = detailInput.value.trim();
     let tx = null;
@@ -576,7 +611,7 @@ function addTransaction(e) {
 
 function editTransaction(id) {
     const t = transactions.find(t => t.id === id); if(!t) return;
-    editingId = id; amount.value = Math.abs(t.amount); dateInput.value = t.date; detailInput.value = t.detail || '';
+    editingId = id; amount.value = formatAmountText(String(Number(Math.abs(t.amount).toFixed(2)))); dateInput.value = t.date; detailInput.value = t.detail || '';
     document.querySelector(`input[name="type"][value="${t.type}"]`).checked = true; 
     
     const event = new Event('change');

@@ -1,8 +1,7 @@
 {
   "app": "minttracker",
   "version": 1,
-  "exportedAt": "2026-12-09T11:19:18.052Z",
-  "_note": "ข้อมูลจำลองสำหรับทดสอบระบบ — ไม่ใช่ข้อมูลจริง สร้างด้วย scripts/generate-mock-data.mjs",
+  "exportedAt": "2026-12-09T13:53:21.347Z",
   "data": {
     "wallets": [
       {
@@ -12,17 +11,17 @@
       },
       {
         "id": 2,
-        "name": "ธนาคารกสิกรไทย",
+        "name": "กสิกร",
         "initialBalance": 30000
       },
       {
         "id": 3,
-        "name": "บัญชีออมทรัพย์ธนาคารกรุงศรีอยุธยา (เงินเก็บฉุกเฉิน)",
+        "name": "เงินฉุกเฉิน",
         "initialBalance": 50000
       },
       {
         "id": 4,
-        "name": "ทรูมันนี่ วอลเล็ท",
+        "name": "ทรูมันนี่",
         "initialBalance": 500
       }
     ],

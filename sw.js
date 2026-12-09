@@ -1,6 +1,6 @@
 // Service Worker สำหรับ MintTracker (PWA / offline)
 // เพิ่มเลขเวอร์ชันนี้ทุกครั้งที่แก้ไฟล์ asset เพื่อบังคับให้ผู้ใช้ได้ของใหม่
-const CACHE = 'minttracker-v72';
+const CACHE = 'minttracker-v79';
 
 // App shell + asset ทั้งหมด (ไม่พึ่ง CDN อีกต่อไป)
 const PRECACHE = [
@@ -13,6 +13,10 @@ const PRECACHE = [
   './manifest.webmanifest',
   './assets/icons/cash.png',
   './assets/icons/wallet.png',
+  './assets/icons/settings.png',
+  './assets/icons/report.png',
+  './assets/icons/wallet-nav.png',
+  './assets/icons/home.png',
   './assets/fa/css/all.min.css',
   './assets/fa/webfonts/fa-solid-900.woff2',
   './assets/fa/webfonts/fa-regular-400.woff2',

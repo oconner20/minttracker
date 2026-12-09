@@ -163,7 +163,7 @@ function switchTab(tabId) {
     document.getElementById('monthFilterContainer').style.display = (tabId === 'view-add' || tabId === 'view-wallet' || tabId === 'view-settings') ? 'none' : 'flex';
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
-        const icon = btn.querySelector('i');
+        const icon = btn.querySelector('i, img');
         if (btn.dataset.target === tabId) {
             btn.classList.add('text-green-accent'); btn.classList.remove('text-ink-soft');
             if(icon) icon.classList.add('scale-110');
@@ -173,6 +173,7 @@ function switchTab(tabId) {
         }
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (tabId === 'view-wallet') syncWalletInfoPx();
 }
 
 function toggleModal(modalId, show) {
@@ -310,15 +311,15 @@ function renderWalletsAndTotals() {
         const walletCardIcon = '<img src="assets/icons/cash.png" alt="" width="40" height="35" draggable="false" class="w-10 h-auto object-contain">';
         const balText = formatNumber(currentBalance);
         // ยอดเงินห้ามถูกตัด: ลดขนาดตัวเลขตามความยาว แล้วให้ "ชื่อกระเป๋า" เป็นฝ่ายถูกตัดแทน (การ์ดอยู่ในตารางครึ่งแถว)
-        const balSize = balText.length > 14 ? 'text-xl' : balText.length > 10 ? 'text-2xl' : 'text-3xl';
+        const balSize = walletBalSizeClass(balText);
         const walletCardHtml = `
             <div class="bg-white rounded-card p-6 min-h-[98px] shadow-card transition-all-ease flex items-center justify-between gap-3">
                 <!-- container ชิดซ้ายของการ์ด ความกว้างเท่ากันทุกการ์ด = ความกว้างของชื่อที่ยาวที่สุด (ไม่เกิน 42% ของการ์ด) ตั้งค่าโดย fitWalletInfoWidth(): รูปทุกการ์ดจึงตรงกันและอยู่กลางชื่อ -->
-                <div class="wallet-info flex flex-col items-center gap-1 max-w-[42%] min-w-0 shrink-0" style="width:var(--wallet-info-w,auto)">
+                <div class="wallet-info flex flex-col items-center gap-1 min-w-0 shrink-0" style="width:min(var(--wallet-info-w,100%),42%,calc(100% - var(--wallet-bal-w,0px) - 0.75rem))">
                     ${walletCardIcon}
                     <h3 class="text-lg font-semibold text-ink tracking-wider truncate max-w-full text-center" title="${safeName}">${safeName}</h3>
                 </div>
-                <p class="${balSize} font-bold tracking-tight min-w-0 flex-1 whitespace-nowrap text-right ${currentBalance < 0 ? 'text-expense' : 'text-ink'}">${balText}</p>
+                <p class="${balSize} font-bold tracking-tight shrink-0 ml-auto whitespace-nowrap text-right ${currentBalance < 0 ? 'text-expense' : 'text-ink'}">${balText}</p>
             </div>`;
         document.getElementById('walletList').insertAdjacentHTML('beforeend', walletCardHtml);
 
@@ -382,27 +383,50 @@ function renderWalletsAndTotals() {
     const netWorthEl = document.getElementById('totalNetWorthWalletPage');
     const netWorthText = formatNumber(grandTotalNetWorth);
     netWorthEl.innerText = netWorthText;
-    // เหมือนการ์ดหน้าแรก: ตัวเลขยาวลดขนาดลง (การ์ดพื้นเขียวเข้ม ตัวหนังสือขาวเสมอ)
-    netWorthEl.classList.toggle('text-3xl', netWorthText.length <= 11);
-    netWorthEl.classList.toggle('text-2xl', netWorthText.length > 11);
-    netWorthEl.classList.toggle('sm:text-3xl', netWorthText.length > 11);
+    // กฎขนาดเดียวกับการ์ดกระเป๋า (การ์ดพื้นเขียวเข้ม ตัวหนังสือขาวเสมอ)
+    netWorthEl.classList.remove('text-3xl', 'text-2xl', 'text-xl', 'sm:text-3xl');
+    netWorthEl.classList.add(walletBalSizeClass(netWorthText));
     fitWalletInfoWidth();
 }
 
-// ความกว้าง container ของการ์ดกระเป๋าเท่ากันทุกใบ = ชื่อที่ยาวที่สุด (วัดด้วย span ซ่อนนอกจอ ใช้ได้แม้แท็บกระเป๋ายังไม่แสดง)
-// ถ้าชื่อสั้นทุกใบ กล่องก็แคบลง; เพดาน 42% ของการ์ดกำหนดใน CSS (max-w-[42%])
+// ขนาดตัวเลขยอดเงินในการ์ดกระเป๋า: ไม่เกิน 15 ตัวอักษร (รวมจุดและลูกน้ำ) = 30px, 16-18 = 24px, มากกว่านั้น = 20px
+function walletBalSizeClass(text) {
+    return text.length > 18 ? 'text-xl' : text.length > 15 ? 'text-2xl' : 'text-3xl';
+}
+
+// ความกว้าง container ของการ์ดกระเป๋า (วัดด้วย span ซ่อนนอกจอ ใช้ได้แม้แท็บกระเป๋ายังไม่แสดง)
+// - เท่ากันทุกใบ = ชื่อที่ยาวที่สุด (ชื่อสั้นทุกใบ กล่องก็แคบลง) เพื่อให้รูปทุกการ์ดตรงกันและอยู่กลางชื่อ
+// - ไม่เกิน 42% ของการ์ด และต้องเหลือที่ให้ยอดเงินที่ยาวที่สุดเสมอ (ยอดเงินห้ามถูกตัด/ทับ) — คำนวณใน CSS ที่ style ของ .wallet-info
 function fitWalletInfoWidth() {
     const list = document.getElementById('walletList');
     if (!list) return;
     const probe = document.createElement('span');
-    probe.className = 'text-lg font-semibold tracking-wider whitespace-nowrap';
     probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0';
     document.body.appendChild(probe);
-    let widest = 40; // อย่างน้อยเท่ารูป (40px)
-    wallets.forEach(w => { probe.textContent = w.name; widest = Math.max(widest, Math.ceil(probe.getBoundingClientRect().width)); });
+    const width = (cls, text) => { probe.className = cls + ' whitespace-nowrap'; probe.textContent = text; return Math.ceil(probe.getBoundingClientRect().width); };
+    let widestName = 40; // อย่างน้อยเท่ารูป (40px)
+    let widestBal = 0;
+    wallets.forEach(w => {
+        widestName = Math.max(widestName, width('text-lg font-semibold tracking-wider', w.name));
+        const t = formatNumber(getWalletBalance(w.id));
+        widestBal = Math.max(widestBal, width(walletBalSizeClass(t) + ' font-bold tracking-tight', t));
+    });
+    const totalText = formatNumber(wallets.reduce((a, w) => a + getWalletBalance(w.id), 0));
+    const totalBal = width(walletBalSizeClass(totalText) + ' font-bold tracking-tight', totalText);
     probe.remove();
-    list.style.setProperty('--wallet-info-w', widest + 'px');
+    list.style.setProperty('--wallet-info-w', widestName + 'px');
+    list.style.setProperty('--wallet-bal-w', widestBal + 'px');
+    list.parentElement.style.setProperty('--total-bal-w', totalBal + 'px');
+    syncWalletInfoPx();
 }
+
+// ให้ container ของการ์ด "ยอดรวม" กว้างเท่า container ของการ์ดกระเป๋า (รูปจึงตรงกันแนวตั้ง)
+// อ่านความกว้างจริงจากการ์ดกระเป๋าใบแรก (วัดได้เมื่อแท็บกระเป๋าแสดงอยู่เท่านั้น จึงเรียกซ้ำตอนสลับแท็บ/ย่อขยายจอ)
+function syncWalletInfoPx() {
+    const first = document.querySelector('#walletList .wallet-info');
+    if (first && first.offsetWidth > 0) first.closest('section').style.setProperty('--wallet-info-px', first.offsetWidth + 'px');
+}
+window.addEventListener('resize', syncWalletInfoPx);
 
 // Handle Transaction Type Change (UI Toggle)
 document.querySelectorAll('input[name="type"]').forEach(radio => {
@@ -1009,6 +1033,9 @@ document.addEventListener('keydown', (e) => {
 });
 
 function init() {
+    // ความสูงแถบเมนูล่าง ใช้จัดหน้ากระเป๋าให้อยู่กลางพื้นที่ที่มองเห็น (ดู css/style.css)
+    const setNavH = () => { const n = document.querySelector('nav'); if (n) document.documentElement.style.setProperty('--nav-h', n.offsetHeight + 'px'); };
+    setNavH(); window.addEventListener('resize', setNavH);
     if(document.getElementById('displayNickname')) document.getElementById('displayNickname').innerText = nickname;
     
     const currentTypeRadio = document.querySelector('input[name="type"]:checked');

@@ -158,3 +158,18 @@ li[data-open="true"] .tx-chev {
     transform: rotate(180deg);
     opacity: 1;
 }
+
+/* หน้ากระเป๋าเงิน: จัดเนื้อหาทั้งกลุ่มให้อยู่กลางพื้นที่ที่มองเห็น (ระหว่างขอบบนกับแถบเมนูล่าง)
+   - main มี padding ล่าง 10rem (pb-40) → ลบส่วนเกินด้วย margin-bottom ติดลบ เพื่อไม่ให้หน้าเลื่อนได้โดยไม่จำเป็น
+   - ถ้าเนื้อหาสูงกว่าจอ จะไหลลงตามปกติและเลื่อนได้ */
+#view-wallet { margin-bottom: calc(var(--nav-h, 4rem) - 10rem); }
+#view-wallet > section {
+    min-height: calc(100dvh - max(env(safe-area-inset-top, 0px), 1.5rem) - var(--nav-h, 4rem));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* ไอคอนแถบเมนูที่เป็นรูปภาพ (เช่น ตั้งค่า): รูปสีคงที่ ใช้ความทึบแทนสี — แท็บที่เลือก (text-green-accent) ชัดเต็มที่ แท็บอื่นจางลง */
+.nav-btn img { opacity: 0.55; transition: opacity 0.2s ease, transform 0.2s ease; }
+.nav-btn.text-green-accent img { opacity: 1; }

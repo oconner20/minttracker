@@ -75,19 +75,21 @@
 
         <!-- TAB 2: เป๋าตัง (Wallet View Only) -->
         <div id="view-wallet" class="tab-content hidden animate-fade-in !mt-0">
+            <!-- เนื้อหาทั้งหมด (การ์ดกระเป๋า + ยอดรวม) อยู่กลางหน้าจอแนวตั้ง (CSS: #view-wallet > section ใน style.css) -->
             <section class="max-w-3xl mx-auto space-y-3">
-                
-                <!-- ยอดรวม: รูปแบบเดียวกับการ์ดรายรับ/รายจ่ายหน้าแรก (ซ้าย = รูปเหนือหัวข้อ / ขวา = ยอดเงินชิดขวา) -->
-                <div class="bg-house-green text-white rounded-card p-6 min-h-[98px] transition-all-ease shadow-card flex items-center justify-between gap-3">
-                    <div class="flex flex-col items-center gap-1 shrink-0">
-                        <img src="assets/icons/wallet.png" alt="" width="36" height="40" draggable="false" class="h-10 w-auto object-contain">
-                        <p class="text-lg font-semibold text-white tracking-wider">ยอดรวม</p>
-                    </div>
-                    <h2 class="text-3xl font-bold text-white tracking-tight truncate min-w-0 flex-1 text-right" id="totalNetWorthWalletPage">0.00</h2>
+                <div id="walletList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Wallet Items injected by JS -->
                 </div>
 
-                <div id="walletList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-                    <!-- Wallet Items injected by JS -->
+                <!-- ยอดรวมอยู่ล่างสุดเสมอ (กระเป๋าใหม่ถูกเพิ่มใน #walletList ด้านบน) -->
+                <!-- รูปแบบเดียวกับการ์ดกระเป๋า: ซ้าย = container (รูปเหนือหัวข้อ กึ่งกลางกัน) กว้างเท่า container ของการ์ดกระเป๋า (--wallet-info-px)
+                     เพื่อให้รูปตรงกับรูปของการ์ดกระเป๋า / ขวา = ยอดเงินชิดขวา ขนาดตามกฎเดียวกัน (JS: walletBalSizeClass) -->
+                <div class="bg-house-green text-white rounded-card p-6 min-h-[98px] transition-all-ease shadow-card flex items-center justify-between gap-3">
+                    <div class="flex flex-col items-center gap-1 min-w-0 shrink-0" style="width:min(var(--wallet-info-px,auto),calc(100% - var(--total-bal-w,0px) - 0.75rem))">
+                        <img src="assets/icons/wallet.png" alt="" width="36" height="40" draggable="false" class="h-10 w-auto object-contain">
+                        <p class="text-lg font-semibold text-white tracking-wider truncate max-w-full">ยอดรวม</p>
+                    </div>
+                    <h2 class="text-3xl font-bold text-white tracking-tight shrink-0 ml-auto whitespace-nowrap text-right" id="totalNetWorthWalletPage">0.00</h2>
                 </div>
             </section>
         </div>
@@ -345,11 +347,11 @@
     <nav class="fixed bottom-0 left-0 w-full z-40 bg-white border-t border-hairline pb-safe transition-colors shadow-nav">
         <div class="max-w-4xl mx-auto px-2 sm:px-6 flex justify-between items-center h-16 relative">
             <button onclick="switchTab('view-home')" aria-label="หน้าแรก" data-target="view-home" class="nav-btn flex items-center justify-center w-full h-full text-green-accent transition-colors group">
-                <i class="fa-solid fa-house text-2xl transition-transform scale-110"></i>
+                <img src="assets/icons/home.png" alt="" width="21" height="32" draggable="false" class="h-8 w-auto object-contain transition-transform scale-110">
             </button>
             
             <button onclick="switchTab('view-wallet')" aria-label="กระเป๋าเงิน" data-target="view-wallet" class="nav-btn flex items-center justify-center w-full h-full text-ink-soft transition-colors group">
-                <i class="fa-solid fa-wallet text-2xl transition-transform group-hover:scale-110"></i>
+                <img src="assets/icons/wallet-nav.png" alt="" width="26" height="32" draggable="false" class="h-8 w-auto object-contain transition-transform group-hover:scale-110">
             </button>
 
             <!-- "+" Button Minimal -->
@@ -362,11 +364,11 @@
             </div>
 
             <button onclick="switchTab('view-report')" aria-label="รายงาน" data-target="view-report" class="nav-btn flex items-center justify-center w-full h-full text-ink-soft transition-colors group">
-                <i class="fa-solid fa-chart-pie text-2xl transition-transform group-hover:scale-110"></i>
+                <img src="assets/icons/report.png" alt="" width="31" height="32" draggable="false" class="h-8 w-auto object-contain transition-transform group-hover:scale-110">
             </button>
 
             <button onclick="switchTab('view-settings')" aria-label="ตั้งค่า" data-target="view-settings" class="nav-btn flex items-center justify-center w-full h-full text-ink-soft transition-colors group">
-                <i class="fa-solid fa-gear text-2xl transition-transform group-hover:rotate-45"></i>
+                <img src="assets/icons/settings.png" alt="" width="33" height="32" draggable="false" class="h-8 w-auto object-contain transition-transform group-hover:rotate-45">
             </button>
         </div>
     </nav>

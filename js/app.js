@@ -64,7 +64,6 @@ if (!Array.isArray(wallets) || wallets.length === 0) wallets = JSON.parse(JSON.s
 let transactions = safeParse('transactions', []);
 if (!Array.isArray(transactions)) transactions = [];
 localStorage.removeItem('budgets'); // ระบบงบประมาณถูกยกเลิกแล้ว: ล้างข้อมูลเก่าที่ค้างในเครื่อง
-let nickname = localStorage.getItem('nickname') || 'ผู้ใช้งาน';
 
 let editingId = null; let editingWalletId = null; 
 let currentSelectedWalletId = null; // From Wallet or Single Wallet
@@ -254,13 +253,13 @@ function editWallet(id) {
     const w = wallets.find(w => w.id === id); if(!w) return;
     editingWalletId = id;
     document.getElementById('walletModalTitle').innerHTML = `<i class="fa-solid fa-pen text-green-accent"></i> แก้ไขกระเป๋าเงิน`;
-    document.getElementById('walletNameInput').value = w.name; document.getElementById('walletBalanceInput').value = w.initialBalance;
+    document.getElementById('walletNameInput').value = w.name; document.getElementById('walletBalanceInput').value = formatAmountText(String(Number(Number(w.initialBalance).toFixed(2))), true);
     toggleModal('walletModal', true);
 }
 
 function saveWallet() {
     const name = document.getElementById('walletNameInput').value.trim();
-    const initBal = parseFloat(document.getElementById('walletBalanceInput').value);
+    const initBal = parseAmountText(document.getElementById('walletBalanceInput').value);
     if (!name) { showToast('กรุณาตั้งชื่อกระเป๋าเงิน', 'error'); return; }
     if (isNaN(initBal)) { showToast('กรุณาระบุยอดยกมาเริ่มต้น (ใส่ 0 ได้)', 'error'); return; }
 
@@ -369,8 +368,8 @@ function renderWalletsAndTotals() {
                 <div onclick="toggleWalletActions(${wallet.id})" class="relative p-3.5 bg-ceramic hover:bg-ceramic rounded-card transition-colors mb-2 border border-hairline cursor-pointer select-none">
                     <div class="flex items-center justify-between min-w-0 gap-2">
                         <div class="flex items-center gap-4 min-w-0 flex-1">
-                            <div class="w-12 h-12 rounded-card bg-white text-green-accent flex items-center justify-center border border-hairline shrink-0">
-                                <i class="fa-solid fa-wallet text-lg"></i>
+                            <div class="w-12 flex items-center justify-center shrink-0">
+                                <img src="assets/icons/cash.png" alt="" width="40" height="35" draggable="false" class="w-10 h-auto object-contain">
                             </div>
                             <div class="min-w-0 flex-1 pr-2">
                                 <p class="font-bold text-ink text-base truncate" title="${safeName}">${safeName}</p>
@@ -381,8 +380,8 @@ function renderWalletsAndTotals() {
                     </div>
                     <!-- Hidden Actions -->
                     <div id="wallet-actions-${wallet.id}" class="wallet-actions-container hidden justify-end items-center gap-2 mt-3 pt-3 border-t border-hairline" onclick="event.stopPropagation()">
-                        <button onclick="editWallet(${wallet.id})" class="flex-1 px-4 py-2.5 rounded-pill bg-green-light text-green-accent hover:bg-green-light flex items-center justify-center transition-colors font-bold text-sm gap-2"><i class="fa-solid fa-pen"></i> แก้ไข</button>
-                        <button onclick="deleteWallet(${wallet.id})" class="flex-1 px-4 py-2.5 rounded-pill bg-cat-brick-bg text-expense hover:bg-cat-brick-bg flex items-center justify-center transition-colors font-bold text-sm gap-2"><i class="fa-solid fa-trash"></i> ลบ</button>
+                        <button onclick="editWallet(${wallet.id})" class="flex-1 bg-green-accent hover:bg-starbucks-green text-white font-bold py-3.5 px-4 rounded-card transition-all transform active:scale-95 flex items-center justify-center gap-2"><i class="fa-solid fa-pen"></i> แก้ไข</button>
+                        <button onclick="deleteWallet(${wallet.id})" class="flex-1 bg-expense hover:brightness-90 text-white font-bold py-3.5 px-4 rounded-card transition-all transform active:scale-95 flex items-center justify-center gap-2"><i class="fa-solid fa-trash"></i> ลบ</button>
                     </div>
                 </div>`);
         }
@@ -390,7 +389,7 @@ function renderWalletsAndTotals() {
 
     if(settingsWalletList) {
         settingsWalletList.insertAdjacentHTML('beforeend', `
-            <button onclick="openWalletModal()" class="w-full mt-1 py-3.5 rounded-pill border-2 border-dashed border-hairline text-green-accent font-bold hover:bg-green-light hover:border-green-light transition-colors flex items-center justify-center gap-2 shadow-none">
+            <button onclick="openWalletModal()" class="w-full mt-1 py-3.5 rounded-card border-2 border-dashed border-hairline text-green-accent font-bold hover:bg-green-light hover:border-green-light transition-colors flex items-center justify-center gap-2 shadow-none">
                 <i class="fa-solid fa-plus"></i> เพิ่มกระเป๋าเงินใหม่
             </button>
         `);
@@ -532,37 +531,46 @@ function handleCategorySelect(cat) {
 
 // --- ช่องจำนวนเงิน: ใส่ลูกน้ำคั่นหลักพันให้อัตโนมัติขณะพิมพ์ ---
 // ยอมรับเฉพาะตัวเลขกับจุดทศนิยม 1 จุด (ทศนิยมไม่เกิน 2 ตำแหน่ง, จำนวนเต็มไม่เกิน 12 หลัก)
-function formatAmountText(raw) {
-    let clean = String(raw).replace(/[^\d.]/g, '');
+function formatAmountText(raw, allowNegative = false) {
+    const text = String(raw);
+    const neg = allowNegative && text.trim().startsWith('-');   // ยอดยกมาของกระเป๋าเงินติดลบได้ (เช่น บัญชีที่เป็นหนี้)
+    let clean = text.replace(/[^\d.]/g, '');
     const dot = clean.indexOf('.');
     let intPart = dot === -1 ? clean : clean.slice(0, dot);
     let decPart = dot === -1 ? null : clean.slice(dot + 1).replace(/\./g, '').slice(0, 2);
     intPart = intPart.replace(/^0+(?=\d)/, '').slice(0, 12);
     const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return decPart === null ? grouped : (grouped === '' ? '0' : grouped) + '.' + decPart;
+    const body = decPart === null ? grouped : (grouped === '' ? '0' : grouped) + '.' + decPart;
+    return neg ? '-' + body : body;
 }
-function getAmountValue() { return parseFloat(amount.value.replace(/,/g, '')); }
-function applyAmountFormat() {
+function parseAmountText(text) { return parseFloat(String(text).replace(/,/g, '')); }
+function getAmountValue() { return parseAmountText(amount.value); }
+function applyAmountFormat(el, allowNegative) {
     // จำตำแหน่งเคอร์เซอร์ด้วยจำนวนตัวเลข/จุดที่อยู่ก่อนหน้า แล้ววางกลับหลังจัดรูปแบบใหม่ (ไม่ให้เคอร์เซอร์กระโดดไปท้ายช่อง)
-    const before = amount.value.slice(0, amount.selectionStart ?? amount.value.length).replace(/[^\d.]/g, '').length;
-    const formatted = formatAmountText(amount.value);
-    if (formatted === amount.value) return;
-    amount.value = formatted;
+    const before = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/[^\d.]/g, '').length;
+    const formatted = formatAmountText(el.value, allowNegative);
+    if (formatted === el.value) return;
+    el.value = formatted;
     let pos = 0, seen = 0;
-    while (pos < formatted.length && seen < before) { if (formatted[pos] !== ',') seen++; pos++; }
-    amount.setSelectionRange(pos, pos);
+    while (pos < formatted.length && seen < before) { if (formatted[pos] !== ',' && formatted[pos] !== '-') seen++; pos++; }
+    el.setSelectionRange(pos, pos);
 }
-amount.addEventListener('input', applyAmountFormat);
-// กด Backspace/Delete ติดกับลูกน้ำ: ลบตัวเลขที่อยู่ถัดจากลูกน้ำแทน (ไม่งั้นลูกน้ำที่ลบจะถูกใส่กลับทันทีและดูเหมือนกดแล้วไม่มีอะไรเกิดขึ้น)
-amount.addEventListener('keydown', (e) => {
-    if ((e.key !== 'Backspace' && e.key !== 'Delete') || amount.selectionStart !== amount.selectionEnd) return;
-    const pos = amount.selectionStart, back = e.key === 'Backspace';
-    if (amount.value[back ? pos - 1 : pos] !== ',') return;
-    e.preventDefault();
-    if (back ? pos < 2 : pos + 1 >= amount.value.length) return;
-    amount.setRangeText('', back ? pos - 2 : pos, back ? pos : pos + 2, 'end');
-    applyAmountFormat();
-});
+// ผูกการจัดรูปแบบลูกน้ำเข้ากับช่องกรอกจำนวนเงิน (ใช้กับช่องจำนวนเงินและช่องยอดยกมาของกระเป๋าเงิน)
+function bindAmountInput(el, allowNegative = false) {
+    el.addEventListener('input', () => applyAmountFormat(el, allowNegative));
+    // กด Backspace/Delete ติดกับลูกน้ำ: ลบตัวเลขที่อยู่ถัดจากลูกน้ำแทน (ไม่งั้นลูกน้ำที่ลบจะถูกใส่กลับทันทีและดูเหมือนกดแล้วไม่มีอะไรเกิดขึ้น)
+    el.addEventListener('keydown', (e) => {
+        if ((e.key !== 'Backspace' && e.key !== 'Delete') || el.selectionStart !== el.selectionEnd) return;
+        const pos = el.selectionStart, back = e.key === 'Backspace';
+        if (el.value[back ? pos - 1 : pos] !== ',') return;
+        e.preventDefault();
+        if (back ? pos < 2 : pos + 1 >= el.value.length) return;
+        el.setRangeText('', back ? pos - 2 : pos, back ? pos : pos + 2, 'end');
+        applyAmountFormat(el, allowNegative);
+    });
+}
+bindAmountInput(amount);
+bindAmountInput(document.getElementById('walletBalanceInput'), true);
 
 // Transaction Logic
 function addTransaction(e) {
@@ -851,18 +859,6 @@ function updateCategoryBreakdown(txs) {
 }
 
 // Settings Logic
-function openNicknameModal() { document.getElementById('nicknameInput').value = nickname; toggleModal('nicknameModal', true); }
-function closeNicknameModal() { toggleModal('nicknameModal', false); }
-function saveNickname() {
-    const val = document.getElementById('nicknameInput').value.trim();
-    if(val) {
-        const prevNick = nickname;
-        nickname = val;
-        if (!safeSave('nickname', nickname)) { nickname = prevNick; return; }
-        document.getElementById('displayNickname').innerText = nickname;
-        showToast('อัปเดตชื่อเล่นเรียบร้อย'); closeNicknameModal();
-    } else showToast('กรุณากรอกชื่อเล่น', 'error');
-}
 
 
 // --- Backup & Restore (A1): Export / Import ไฟล์ JSON ---
@@ -875,7 +871,7 @@ function exportData() {
         app: BACKUP_APP_ID,
         version: BACKUP_VERSION,
         exportedAt: new Date().toISOString(),
-        data: { wallets, transactions, nickname }
+        data: { wallets, transactions }
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -982,13 +978,10 @@ function handleImportFile(e) {
             () => {
                 wallets = d.wallets;
                 transactions = d.transactions;
-                nickname = (typeof d.nickname === 'string' && d.nickname.trim()) ? d.nickname : 'ผู้ใช้งาน';
 
-                const savedAll = safeSave('wallets', wallets) && safeSave('transactions', transactions)
-                              && safeSave('nickname', nickname);
+                const savedAll = safeSave('wallets', wallets) && safeSave('transactions', transactions);
                 if (!savedAll) return;   // safeSave แจ้งเตือนแล้ว อย่าบอกว่ากู้คืนสำเร็จ
 
-                if (document.getElementById('displayNickname')) document.getElementById('displayNickname').innerText = nickname;
                 clearFromWalletSelection(); clearToWalletSelection();
 
                 updateValues();
@@ -1046,8 +1039,7 @@ document.addEventListener('keydown', (e) => {
         ['confirmModal', closeConfirmModal],
         ['categoryModal', closeCategoryModal],
         ['walletSelectModal', closeWalletSelectModal],
-        ['walletModal', closeWalletModal],
-        ['nicknameModal', closeNicknameModal]
+        ['walletModal', closeWalletModal]
     ];
     for (const [id, close] of stack) {
         const el = document.getElementById(id);
@@ -1083,6 +1075,14 @@ function toggleWalletActions(id) {
     document.querySelectorAll('.wallet-actions-container').forEach(el => { if(el.id !== `wallet-actions-${id}`) { el.classList.add('hidden'); el.classList.remove('flex'); } });
     const el = document.getElementById(`wallet-actions-${id}`);
     if (el.classList.contains('hidden')) { el.classList.remove('hidden'); el.classList.add('flex'); } else { el.classList.add('hidden'); el.classList.remove('flex'); }
+}
+
+// เปิด/ปิด Dropdown "สำรอง & กู้คืนข้อมูล" ในหน้าตั้งค่า
+function toggleBackupPanel() {
+    const panel = document.getElementById('backupPanel');
+    const open = panel.classList.toggle('hidden') === false;
+    document.getElementById('backupToggleBtn').setAttribute('aria-expanded', String(open));
+    document.getElementById('backupChevron').classList.toggle('rotate-180', open);
 }
 
 function showToast(msg, type = 'success') {
@@ -1128,7 +1128,6 @@ function init() {
     // ความสูงแถบเมนูล่าง ใช้จัดหน้ากระเป๋าให้อยู่กลางพื้นที่ที่มองเห็น (ดู css/style.css)
     const setNavH = () => { const n = document.querySelector('nav'); if (n) document.documentElement.style.setProperty('--nav-h', n.offsetHeight + 'px'); };
     setNavH(); window.addEventListener('resize', setNavH);
-    if(document.getElementById('displayNickname')) document.getElementById('displayNickname').innerText = nickname;
     
     const currentTypeRadio = document.querySelector('input[name="type"]:checked');
     if (currentTypeRadio) {

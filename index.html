@@ -18,7 +18,7 @@
 
     <!-- Tailwind CSS แบบ precompile เป็นไฟล์ static (สร้างด้วย: npm run build:css) -->
     <link rel="stylesheet" href="css/tailwind.css">
-    <!-- Load FontAwesome for icons (vendored locally – no CDN) -->
+    <!-- Load FontAwesome Free for icons (vendored locally – no CDN) -->
     <link rel="stylesheet" href="assets/fa/css/all.min.css">
     <!-- Load Sarabun font (vendored locally – no CDN) -->
     <link rel="stylesheet" href="assets/fonts/sarabun.css">
@@ -43,24 +43,32 @@
         <!-- TAB 1: หน้าแรก (Home) -->
         <div id="view-home" class="tab-content block animate-fade-in">
             <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <!-- Total Income Card -->
-                <div class="bg-white rounded-card p-6 transition-all-ease shadow-card">
-                    <p class="text-sm font-semibold text-income uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-arrow-trend-up"></i> รายรับรวม
+                <!-- Total Income Card: ซ้าย = ไอคอนเหนือหัวข้อ / ขวา = ยอดเงิน อยู่กึ่งกลางแนวตั้งของกลุ่มซ้าย -->
+                <div class="bg-white rounded-card p-6 min-h-[98px] transition-all-ease shadow-card flex items-center justify-between gap-3">
+                    <p class="text-lg font-semibold text-income uppercase tracking-wider flex flex-col items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> รายรับ
                     </p>
-                    <div class="flex items-end justify-between min-w-0">
-                        <h2 class="text-3xl font-bold text-income tracking-tight truncate w-full" id="totalIncome">฿0.00</h2>
-                    </div>
+                    <h2 class="text-3xl font-bold text-income tracking-tight truncate min-w-0 flex-1 text-right" id="totalIncome">0.00</h2>
                 </div>
 
-                <!-- Total Expense Card -->
-                <div class="bg-white rounded-card p-6 transition-all-ease shadow-card">
-                    <p class="text-sm font-semibold text-expense uppercase tracking-wider mb-2 flex items-center gap-2">
-                        <i class="fa-solid fa-arrow-trend-down"></i> รายจ่ายรวม
+                <!-- Total Expense Card: ซ้าย = ไอคอนเหนือหัวข้อ / ขวา = ยอดเงิน อยู่กึ่งกลางแนวตั้งของกลุ่มซ้าย -->
+                <div class="bg-white rounded-card p-6 min-h-[98px] transition-all-ease shadow-card flex items-center justify-between gap-3">
+                    <p class="text-lg font-semibold text-expense uppercase tracking-wider flex flex-col items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-arrow-trend-down" aria-hidden="true"></i> รายจ่าย
                     </p>
-                    <div class="flex items-end justify-between min-w-0">
-                        <h2 class="text-3xl font-bold text-expense tracking-tight truncate w-full" id="totalExpense">฿0.00</h2>
-                    </div>
+                    <h2 class="text-3xl font-bold text-expense tracking-tight truncate min-w-0 flex-1 text-right" id="totalExpense">0.00</h2>
+                </div>
+            </section>
+
+            <!-- Recent Transactions: 5 รายการล่าสุดของเดือนที่เลือก -->
+            <section class="mt-6">
+                <div class="mb-3 px-1">
+                    <h3 class="text-lg font-bold text-ink">รายการล่าสุด</h3>
+                </div>
+                <ul id="recentList" class="space-y-3"></ul>
+                <div id="recentEmpty" style="display:none" class="flex-col items-center justify-center text-ink-soft py-8 bg-white rounded-card shadow-card">
+                    <i class="fa-solid fa-folder-open text-3xl mb-2 opacity-50"></i>
+                    <p class="text-sm">ยังไม่มีรายการในเดือนนี้</p>
                 </div>
             </section>
         </div>
@@ -68,19 +76,14 @@
         <!-- TAB 2: เป๋าตัง (Wallet View Only) -->
         <div id="view-wallet" class="tab-content hidden animate-fade-in !mt-0">
             <section class="max-w-3xl mx-auto space-y-3">
-                <!-- ขนาด/ตำแหน่งเท่ากับการ์ดเลือกเดือน (monthFilterContainer): p-4 + เนื้อหาสูง h-10 + mb-4 -->
-                <div class="bg-white rounded-card p-4 mb-4 flex items-center justify-between shadow-card">
-                    <div class="min-w-0 w-full h-10 flex items-center">
-                        <h2 class="text-xl font-bold text-ink flex items-center gap-2 truncate">
-                            <i class="fa-solid fa-wallet text-green-accent"></i> กระเป๋าเงินของคุณ
-                        </h2>
-                    </div>
-                </div>
                 
-                <div class="bg-house-green rounded-card p-8 text-white relative overflow-hidden flex flex-col justify-center min-h-[140px]">
-                    <i class="fa-solid fa-baht-sign absolute right-8 top-1/2 -translate-y-1/2 text-7xl opacity-20"></i>
-                    <p class="text-sm font-medium opacity-90 mb-2 tracking-wide uppercase relative z-10">มูลค่าทรัพย์สินสุทธิ</p>
-                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight truncate w-full relative z-10" id="totalNetWorthWalletPage">0.00</h2>
+                <!-- ยอดรวม: รูปแบบเดียวกับการ์ดรายรับ/รายจ่ายหน้าแรก (ซ้าย = รูปเหนือหัวข้อ / ขวา = ยอดเงินชิดขวา) -->
+                <div class="bg-house-green text-white rounded-card p-6 min-h-[98px] transition-all-ease shadow-card flex items-center justify-between gap-3">
+                    <div class="flex flex-col items-center gap-1 shrink-0">
+                        <img src="assets/icons/wallet.png" alt="" width="36" height="40" draggable="false" class="h-10 w-auto object-contain">
+                        <p class="text-lg font-semibold text-white tracking-wider">ยอดรวม</p>
+                    </div>
+                    <h2 class="text-3xl font-bold text-white tracking-tight truncate min-w-0 flex-1 text-right" id="totalNetWorthWalletPage">0.00</h2>
                 </div>
 
                 <div id="walletList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">

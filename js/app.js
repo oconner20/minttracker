@@ -305,16 +305,22 @@ function renderWalletsAndTotals() {
         const safeName = escapeHTML(wallet.name); // ใช้แสดงชื่อกระเป๋าทุกจุดในลูปนี้แบบปลอดภัย
 
         // View in Tab 2
-        document.getElementById('walletList').insertAdjacentHTML('beforeend', `
-            <div class="bg-white rounded-card p-5 relative overflow-hidden transition-colors shadow-card">
-                <div class="flex items-center gap-3 mb-4 relative z-10 min-w-0">
-                    <div class="w-10 h-10 rounded-full bg-ceramic flex items-center justify-center text-green-accent shrink-0"><i class="fa-solid fa-wallet"></i></div>
-                    <h3 class="font-bold text-ink text-lg truncate w-full" title="${safeName}">${safeName}</h3>
+        // ทุกกระเป๋าใช้รูปแบบเดียวกับการ์ดรายรับ/รายจ่ายหน้าแรก (ซ้าย = container ที่มีรูปเหนือชื่อ กว้างเท่ากันทุกการ์ด ชิดซ้าย / ขวา = ยอดเงินชิดขวา)
+        // ทุกกระเป๋าใช้รูปปึกธนบัตรเหมือนกัน (ตัดขอบโปร่งใสแล้ว 40x35px)
+        const walletCardIcon = '<img src="assets/icons/cash.png" alt="" width="40" height="35" draggable="false" class="w-10 h-auto object-contain">';
+        const balText = formatNumber(currentBalance);
+        // ยอดเงินห้ามถูกตัด: ลดขนาดตัวเลขตามความยาว แล้วให้ "ชื่อกระเป๋า" เป็นฝ่ายถูกตัดแทน (การ์ดอยู่ในตารางครึ่งแถว)
+        const balSize = balText.length > 14 ? 'text-xl' : balText.length > 10 ? 'text-2xl' : 'text-3xl';
+        const walletCardHtml = `
+            <div class="bg-white rounded-card p-6 min-h-[98px] shadow-card transition-all-ease flex items-center justify-between gap-3">
+                <!-- container ชิดซ้ายของการ์ด ความกว้างเท่ากันทุกการ์ด = ความกว้างของชื่อที่ยาวที่สุด (ไม่เกิน 42% ของการ์ด) ตั้งค่าโดย fitWalletInfoWidth(): รูปทุกการ์ดจึงตรงกันและอยู่กลางชื่อ -->
+                <div class="wallet-info flex flex-col items-center gap-1 max-w-[42%] min-w-0 shrink-0" style="width:var(--wallet-info-w,auto)">
+                    ${walletCardIcon}
+                    <h3 class="text-lg font-semibold text-ink tracking-wider truncate max-w-full text-center" title="${safeName}">${safeName}</h3>
                 </div>
-                <div class="relative z-10 flex items-center min-w-0 pl-[3.25rem]">
-                    <p class="text-xl sm:text-2xl font-bold truncate w-full text-left ${currentBalance < 0 ? 'text-expense ' : 'text-ink '}">${formatNumber(currentBalance)}</p>
-                </div>
-            </div>`);
+                <p class="${balSize} font-bold tracking-tight min-w-0 flex-1 whitespace-nowrap text-right ${currentBalance < 0 ? 'text-expense' : 'text-ink'}">${balText}</p>
+            </div>`;
+        document.getElementById('walletList').insertAdjacentHTML('beforeend', walletCardHtml);
 
         // Form Modal Select
         const isSelected = (walletSelectionTarget === 'from' && currentSelectedWalletId === wallet.id) || (walletSelectionTarget === 'to' && transferToWalletId === wallet.id);
@@ -373,7 +379,29 @@ function renderWalletsAndTotals() {
     if (!currentSelectedWalletId || !wallets.find(w => w.id === currentSelectedWalletId)) {
         if (wallets.length > 0) { walletSelectionTarget = 'from'; selectWalletForForm(wallets[0].id, wallets[0].name); }
     }
-    document.getElementById('totalNetWorthWalletPage').innerText = formatNumber(grandTotalNetWorth);
+    const netWorthEl = document.getElementById('totalNetWorthWalletPage');
+    const netWorthText = formatNumber(grandTotalNetWorth);
+    netWorthEl.innerText = netWorthText;
+    // เหมือนการ์ดหน้าแรก: ตัวเลขยาวลดขนาดลง (การ์ดพื้นเขียวเข้ม ตัวหนังสือขาวเสมอ)
+    netWorthEl.classList.toggle('text-3xl', netWorthText.length <= 11);
+    netWorthEl.classList.toggle('text-2xl', netWorthText.length > 11);
+    netWorthEl.classList.toggle('sm:text-3xl', netWorthText.length > 11);
+    fitWalletInfoWidth();
+}
+
+// ความกว้าง container ของการ์ดกระเป๋าเท่ากันทุกใบ = ชื่อที่ยาวที่สุด (วัดด้วย span ซ่อนนอกจอ ใช้ได้แม้แท็บกระเป๋ายังไม่แสดง)
+// ถ้าชื่อสั้นทุกใบ กล่องก็แคบลง; เพดาน 42% ของการ์ดกำหนดใน CSS (max-w-[42%])
+function fitWalletInfoWidth() {
+    const list = document.getElementById('walletList');
+    if (!list) return;
+    const probe = document.createElement('span');
+    probe.className = 'text-lg font-semibold tracking-wider whitespace-nowrap';
+    probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0';
+    document.body.appendChild(probe);
+    let widest = 40; // อย่างน้อยเท่ารูป (40px)
+    wallets.forEach(w => { probe.textContent = w.name; widest = Math.max(widest, Math.ceil(probe.getBoundingClientRect().width)); });
+    probe.remove();
+    list.style.setProperty('--wallet-info-w', widest + 'px');
 }
 
 // Handle Transaction Type Change (UI Toggle)
@@ -523,6 +551,78 @@ function resetFormPartial() {
     toWalletSelectText.innerHTML = '-- เลือกเป๋าตังปลายทาง --';
 }
 
+// --- สร้างข้อมูลสำหรับแสดงผลรายการ (ใช้ร่วมกันทั้งประวัติรายการและรายการล่าสุดหน้าแรก) ---
+function getTxView(t) {
+    let isExp, wName, iconHtml, dHtml, amountStr, amountClass;
+
+    if (t.type === 'transfer') {
+        const fromName = escapeHTML(wallets.find(w => w.id === t.fromWalletId)?.name || 'ลบไปแล้ว');
+        const toName = escapeHTML(wallets.find(w => w.id === t.toWalletId)?.name || 'ลบไปแล้ว');
+        iconHtml = `<i class="fa-solid fa-arrow-right-arrow-left text-transfer text-lg sm:text-xl"></i>`;
+        wName = `<span class="truncate text-ink-soft">${fromName}</span> <i class="fa-solid fa-arrow-right mx-1 text-ink-soft"></i> <span class="truncate text-transfer">${toName}</span>`;
+        dHtml = t.detail ? `<div class="text-[11px] text-ink-soft mt-1.5 flex items-start gap-1"><i class="fa-regular fa-comment-dots mt-[2px] opacity-70"></i><span class="line-clamp-2 leading-snug">${escapeHTML(t.detail)}</span></div>` : '';
+        amountStr = formatMoney(t.amount);
+        amountClass = 'text-transfer ';
+        isExp = false;
+    } else {
+        isExp = t.amount < 0; 
+        wName = `<span class="truncate">${escapeHTML(wallets.find(w => w.id === t.walletId)?.name || 'ลบไปแล้ว')}</span>`;
+        const icon = getIconForTransaction(t.text, t.type); 
+        iconHtml = icon.startsWith('fa-') ? `<i class="fa-solid ${icon} ${isExp?'text-expense ':'text-income '} text-lg sm:text-xl"></i>` : `<span class="text-xl sm:text-2xl">${icon}</span>`;
+        dHtml = t.detail ? `<div class="text-[11px] text-ink-soft mt-1.5 flex items-start gap-1"><i class="fa-regular fa-comment-dots mt-[2px] opacity-70"></i><span class="line-clamp-2 leading-snug">${escapeHTML(t.detail)}</span></div>` : '';
+        amountStr = `${isExp?'-':'+'}${formatMoney(Math.abs(t.amount))}`;
+        amountClass = isExp ? 'text-expense ' : 'text-income ';
+    }
+    
+    const bgIconClass = t.type==='transfer' ? 'bg-gold-lightest ' : (isExp?'bg-cat-brick-bg ':'bg-green-light ');
+    // แถบสีขอบซ้าย บอกประเภทรายการตั้งแต่แรกเห็น โดยไม่ต้องอ่านตัวเลข
+    const accentClass = t.type==='transfer' ? 'border-transfer' : (isExp ? 'border-expense' : 'border-income');
+    // amountPlain = ยอดแบบไม่มี ฿ (ใช้ในหน้าแรก)
+    const amountPlain = t.type === 'transfer' ? formatNumber(t.amount) : `${isExp ? '-' : '+'}${formatNumber(Math.abs(t.amount))}`;
+    return { isExp, wName, iconHtml, dHtml, amountStr, amountPlain, amountClass, bgIconClass, accentClass };
+}
+
+// เรียงใหม่ก่อนเก่า และถ้าเป็นวันเดียวกันให้รายการที่บันทึกทีหลังอยู่บนสุด
+// - เทียบวันที่แบบสตริงได้เลยเพราะเป็นรูปแบบ YYYY-MM-DD (เรียงตามตัวอักษร = เรียงตามเวลา)
+//   และเลี่ยงปัญหา timezone จากการ new Date() ไปในตัว
+// - ใช้ id เป็นตัวตัดสินเมื่อวันซ้ำกัน เพราะ generateID() เพิ่มขึ้นตามเวลาเสมอ (id มาก = ใหม่กว่า)
+function sortTxsNewestFirst(arr) {
+    return [...arr].sort((a, b) => {
+        const da = a.date || '', db = b.date || '';
+        if (da !== db) return da < db ? 1 : -1;
+        return (b.id || 0) - (a.id || 0);
+    });
+}
+
+// --- หน้าแรก: รายการล่าสุด (ตรวจก่อนเสมอว่ามี element หรือไม่ เพื่อให้ย้อนกลับไปแบบเดิมได้โดยไม่ error) ---
+const RECENT_LIMIT = 5;
+function renderRecentList(monthTxs) {
+    const ul = document.getElementById('recentList');
+    if (!ul) return;
+    const empty = document.getElementById('recentEmpty');
+    const items = sortTxsNewestFirst(monthTxs).slice(0, RECENT_LIMIT);
+    ul.innerHTML = '';
+    if (empty) empty.style.display = items.length === 0 ? 'flex' : 'none';
+    items.forEach(t => {
+        const v = getTxView(t);
+        ul.insertAdjacentHTML('beforeend', `
+            <li class="bg-white p-3 pl-3 rounded-card shadow-card border-l-4 ${v.accentClass}">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-card ${v.bgIconClass} flex items-center justify-center flex-shrink-0">${v.iconHtml}</div>
+                    <div class="flex flex-col min-w-0 flex-1">
+                        <p class="font-bold text-ink truncate text-sm leading-snug">${escapeHTML(t.text)}</p>
+                        <div class="flex items-center gap-1 text-xs text-ink-soft mt-0.5 min-w-0">
+                            <span class="whitespace-nowrap">${formatDateDisplay(t.date)}</span>
+                            <span>·</span>
+                            <span class="flex items-center min-w-0 truncate">${v.wName}</span>
+                        </div>
+                    </div>
+                    <span class="font-bold ${v.amountClass} whitespace-nowrap text-base tracking-tight flex-shrink-0">${v.amountPlain}</span>
+                </div>
+            </li>`);
+    });
+}
+
 function updateValues() {
     document.getElementById('monthYearDisplay').innerText = `${thaiMonths[currentDisplayMonth]} ${currentDisplayYear + 543}`;
     const fTxs = transactions.filter(t => new Date(t.date).getMonth() === currentDisplayMonth && new Date(t.date).getFullYear() === currentDisplayYear);
@@ -531,11 +631,13 @@ function updateValues() {
     const exp = fTxs.filter(t => t.type !== 'transfer' && t.amount < 0).reduce((acc, t) => acc + t.amount, 0) * -1; 
     
     const formatAndResize = (el, val) => {
-        let formatted = formatMoney(val); el.innerText = formatted;
-        if(formatted.length > 12) { el.classList.remove('text-3xl', 'sm:text-4xl'); el.classList.add('text-2xl', 'sm:text-3xl'); }
+        let formatted = formatNumber(val); el.innerText = formatted;
+        if(formatted.length > 11) { el.classList.remove('text-3xl', 'sm:text-4xl'); el.classList.add('text-2xl', 'sm:text-3xl'); }
         else { el.classList.remove('text-2xl', 'sm:text-3xl'); el.classList.add('text-3xl'); }
     };
     formatAndResize(money_plus, inc); formatAndResize(money_minus, exp);
+
+    renderRecentList(fTxs);
 
     renderWalletsAndTotals(); updateCategoryBreakdown(fTxs.filter(t => t.type !== 'transfer'));
     
@@ -545,11 +647,7 @@ function updateValues() {
     // - เทียบวันที่แบบสตริงได้เลยเพราะเป็นรูปแบบ YYYY-MM-DD (เรียงตามตัวอักษร = เรียงตามเวลา)
     //   และเลี่ยงปัญหา timezone จากการ new Date() ไปในตัว
     // - ใช้ id เป็นตัวตัดสินเมื่อวันซ้ำกัน เพราะ generateID() เพิ่มขึ้นตามเวลาเสมอ (id มาก = ใหม่กว่า)
-    let fList = [...fTxs].sort((a, b) => {
-        const da = a.date || '', db = b.date || '';
-        if (da !== db) return da < db ? 1 : -1;
-        return (b.id || 0) - (a.id || 0);
-    });
+    let fList = sortTxsNewestFirst(fTxs);
     if (currentFilter === 'income') fList = fList.filter(t => t.type !== 'transfer' && t.amount > 0);
     else if (currentFilter === 'expense') fList = fList.filter(t => t.type !== 'transfer' && t.amount < 0);
     else if (currentFilter === 'transfer') fList = fList.filter(t => t.type === 'transfer');
@@ -560,30 +658,7 @@ function updateValues() {
     } else {
         document.getElementById('listEmptyState').style.display = 'none';
         fList.forEach(t => {
-            let isExp, wName, iconHtml, dHtml, amountStr, amountClass;
-
-            if (t.type === 'transfer') {
-                const fromName = escapeHTML(wallets.find(w => w.id === t.fromWalletId)?.name || 'ลบไปแล้ว');
-                const toName = escapeHTML(wallets.find(w => w.id === t.toWalletId)?.name || 'ลบไปแล้ว');
-                iconHtml = `<i class="fa-solid fa-arrow-right-arrow-left text-transfer text-lg sm:text-xl"></i>`;
-                wName = `<span class="truncate text-ink-soft">${fromName}</span> <i class="fa-solid fa-arrow-right mx-1 text-ink-soft"></i> <span class="truncate text-transfer">${toName}</span>`;
-                dHtml = t.detail ? `<div class="text-[11px] text-ink-soft mt-1.5 flex items-start gap-1"><i class="fa-regular fa-comment-dots mt-[2px] opacity-70"></i><span class="line-clamp-2 leading-snug">${escapeHTML(t.detail)}</span></div>` : '';
-                amountStr = formatMoney(t.amount);
-                amountClass = 'text-transfer ';
-                isExp = false;
-            } else {
-                isExp = t.amount < 0; 
-                wName = `<span class="truncate">${escapeHTML(wallets.find(w => w.id === t.walletId)?.name || 'ลบไปแล้ว')}</span>`;
-                const icon = getIconForTransaction(t.text, t.type); 
-                iconHtml = icon.startsWith('fa-') ? `<i class="fa-solid ${icon} ${isExp?'text-expense ':'text-income '} text-lg sm:text-xl"></i>` : `<span class="text-xl sm:text-2xl">${icon}</span>`;
-                dHtml = t.detail ? `<div class="text-[11px] text-ink-soft mt-1.5 flex items-start gap-1"><i class="fa-regular fa-comment-dots mt-[2px] opacity-70"></i><span class="line-clamp-2 leading-snug">${escapeHTML(t.detail)}</span></div>` : '';
-                amountStr = `${isExp?'-':'+'}${formatMoney(Math.abs(t.amount))}`;
-                amountClass = isExp ? 'text-expense ' : 'text-income ';
-            }
-            
-            const bgIconClass = t.type==='transfer' ? 'bg-gold-lightest ' : (isExp?'bg-cat-brick-bg ':'bg-green-light ');
-            // แถบสีขอบซ้าย บอกประเภทรายการตั้งแต่แรกเห็น โดยไม่ต้องอ่านตัวเลข
-            const accentClass = t.type==='transfer' ? 'border-transfer' : (isExp ? 'border-expense' : 'border-income');
+            const { isExp, wName, iconHtml, dHtml, amountStr, amountClass, bgIconClass, accentClass } = getTxView(t);
 
             list.insertAdjacentHTML('beforeend', `
                 <li onclick="toggleTxActions(${t.id})" data-open="false" class="relative bg-white p-4 pl-3 rounded-card mb-3 cursor-pointer select-none shadow-card border-l-4 ${accentClass}">
@@ -946,5 +1021,7 @@ function init() {
     restoreBreakdownState();
     renderBackupStatus();
     checkBackupReminder();
+    // ฟอนต์ไทยโหลดเสร็จแล้วค่อยวัดความกว้างชื่อกระเป๋าใหม่ (ความกว้างตัวอักษรเปลี่ยน)
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWalletInfoWidth);
 }
 init();
